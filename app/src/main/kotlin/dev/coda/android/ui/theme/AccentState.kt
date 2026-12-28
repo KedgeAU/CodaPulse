@@ -21,7 +21,7 @@ data class AccentState(val accent: Color, val text: Color, val fill: Color, val 
     companion object {
         /** The derived roles of [selection], without animation, kept subtle over the Tokyo Storm base. */
         fun of(selection: AccentSelection, playerBackdrop: Boolean = false): AccentState {
-            if (selection.kind == AccentSelectionKind.brand) {
+            if (selection.kind == AccentSelectionKind.brand || selection == AccentDisplayModel.fallbackSelection) {
                 return AccentState(
                     accent = StormBrand,
                     text = StormBrandFallback,

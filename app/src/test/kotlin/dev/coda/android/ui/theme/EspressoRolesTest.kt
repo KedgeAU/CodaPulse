@@ -20,6 +20,20 @@ class EspressoRolesTest {
         assertTrue((accent.fill.luminance() + .05f) / (accent.onFill.luminance() + .05f) >= 4.9f)
     }
 
+    @Test fun noArtworkFallbackUsesTokyoStormBlueWithDarkOnFill() {
+        val page = AccentState.of(AccentDisplayModel.fallbackSelection)
+        val player = AccentState.of(AccentDisplayModel.fallbackSelection, playerBackdrop = true)
+        listOf(page, player).forEach { accent ->
+            assertEquals(StormBrand, accent.accent)
+            assertEquals(StormBrandFallback, accent.text)
+            assertEquals(StormBrand, accent.fill)
+            assertEquals(StormDeep, accent.onFill)
+            assertTrue((accent.fill.luminance() + .05f) / (accent.onFill.luminance() + .05f) >= 6.5f)
+        }
+        assertEquals(srgbLerp(Base, StormBrand, 0.12f), page.page)
+        assertEquals(srgbLerp(Base, StormBrand, 0.16f), player.page)
+    }
+
     @Test fun graphiteGetsNeutralSilverFillRatherThanGreyOnGrey() {
         val accent = AccentState.of(AccentSelection(ArtworkColor(.38, .38, .38), AccentSelectionKind.neutral))
         assertTrue(accent.fill.luminance() > .6f)
