@@ -15,4 +15,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Coda"
-include(":app", ":core", ":store")
+include(":app", ":core", ":store", ":wear")

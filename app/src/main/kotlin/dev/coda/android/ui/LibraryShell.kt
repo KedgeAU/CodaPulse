@@ -248,6 +248,14 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
     val searchState by search.state.collectAsState()
     // The view models are per session, so a re-login (new token, shell still composed) must ask them to load again.
     LaunchedEffect(session.token) { artists.artists(); favourites.load() }
+    LaunchedEffect(favouritesState) {
+        val ids = favouritesState.albums?.mapTo(HashSet()) { it.id } ?: app.favouriteAlbumIds.value.toMutableSet()
+        favouritesState.edits.forEach { (id, on) -> if (on) ids.add(id) else ids.remove(id) }
+        app.favouriteAlbumIds.value = ids
+    }
+    LaunchedEffect(session.token) {
+        app.favouriteChanges.collect { favourites.load(refresh = true) }
+    }
     var preparationJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     var preparing by remember { mutableStateOf(false) }
     var preparationFailed by remember { mutableStateOf(false) }

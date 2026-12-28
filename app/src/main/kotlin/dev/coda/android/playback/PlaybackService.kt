@@ -64,6 +64,7 @@ class PlaybackService : MediaLibraryService() {
     private var dispatcher: PlaybackEventDispatcher? = null
     private var guard: AudioSessionGuard? = null
     private var handoff: dev.coda.core.sync.QueueHandoffCoordinator? = null
+    private var wearSync: dev.coda.android.wear.WearPlaybackSync? = null
     private val app get() = application as dev.coda.android.CodaApp
     /**
      * An activity of the app is started, i.e. its UI can be on screen (ProcessLifecycleOwner; stops ~700 ms
@@ -318,6 +319,21 @@ class PlaybackService : MediaLibraryService() {
             listOf({ event -> PlaybackDependencies.eventSinks.forEach { it(event) } }))
         // Cover bytes for the current item's metadata (SystemUI/Auto now-playing read it without a provider grant).
         val coverFetchers = HashMap<java.util.UUID, dev.coda.android.artwork.CoverArtFetcher>()
+        val wearCoverLoader: suspend (String) -> ByteArray? = { id ->
+            val session = (app.sessions.state.value as? dev.coda.android.session.SessionState.Connected)?.session
+            session?.let { s ->
+                val fetcher = coverFetchers.getOrPut(s.token) { coverFetchers.clear(); dev.coda.android.artwork.CoverArtFetcher(this, s) }
+                fetcher.bytes(dev.coda.android.artwork.CoverArt(id, dev.coda.android.wear.WearProtocol.THUMBNAIL_MAX_EDGE))
+                    .takeIf { app.sessions.isCurrent(s.token) }
+            }
+        }
+        wearSync = dev.coda.android.wear.WearPlaybackSync(
+            context = this,
+            scope = scope,
+            controller = controller,
+            favouriteAlbumIds = app.favouriteAlbumIds,
+            fetchCoverBytes = wearCoverLoader,
+        ).also { it.start() }
         val player = CodaPlayer(controller, { PlaybackDependencies.resolveEntry(it) }, { id ->
             val session = (app.sessions.state.value as? dev.coda.android.session.SessionState.Connected)?.session
             session?.let { s ->
@@ -403,7 +419,9 @@ class PlaybackService : MediaLibraryService() {
                         .add(androidx.media3.session.SessionCommand(HANDOFF_UNDO_DISMISS, android.os.Bundle.EMPTY))
                         .add(androidx.media3.session.SessionCommand(HANDOFF_REFRESH, android.os.Bundle.EMPTY))
                         .add(androidx.media3.session.SessionCommand(SHUFFLE_REMAINING, android.os.Bundle.EMPTY))
-                        .add(androidx.media3.session.SessionCommand(RETRY_CONNECTION, android.os.Bundle.EMPTY)).build()).build()
+                        .add(androidx.media3.session.SessionCommand(RETRY_CONNECTION, android.os.Bundle.EMPTY))
+                        .add(androidx.media3.session.SessionCommand(WEAR_TOGGLE_FAVOURITE, android.os.Bundle.EMPTY))
+                        .add(androidx.media3.session.SessionCommand(WEAR_REQUEST_SYNC, android.os.Bundle.EMPTY)).build()).build()
             }
             override fun onCustomCommand(session: MediaSession, browser: MediaSession.ControllerInfo,
                 command: androidx.media3.session.SessionCommand, args: android.os.Bundle): ListenableFuture<androidx.media3.session.SessionResult> {
@@ -412,6 +430,8 @@ class PlaybackService : MediaLibraryService() {
                     HANDOFF_DISMISS -> handoff?.dismiss(args.getString("identity").orEmpty())
                     HANDOFF_UNDO_DISMISS -> handoff?.undoDismiss(args.getString("identity").orEmpty())
                     HANDOFF_REFRESH -> handoff?.scheduleRefresh()
+                    WEAR_TOGGLE_FAVOURITE -> toggleCurrentFavourite(controller)
+                    WEAR_REQUEST_SYNC -> wearSync?.pushNow()
                 }
                 if (command.customAction == SHUFFLE_REMAINING) controller.shuffleRemaining()
                 if (command.customAction == RETRY_CONNECTION) controller.retryNow()
@@ -472,6 +492,25 @@ class PlaybackService : MediaLibraryService() {
     }
 
     private var controller: PlaybackController? = null
+
+    private fun toggleCurrentFavourite(controller: PlaybackController) {
+        val albumId = controller.currentEntry?.albumId?.takeIf { it.isNotBlank() } ?: return
+        val session = (app.sessions.state.value as? dev.coda.android.session.SessionState.Connected)?.session ?: return
+        val wasFav = albumId in app.favouriteAlbumIds.value
+        val nextFav = !wasFav
+        app.favouriteAlbumIds.value = if (nextFav) app.favouriteAlbumIds.value + albumId else app.favouriteAlbumIds.value - albumId
+        scope.launch(Dispatchers.IO) {
+            try {
+                session.client.setFavourite(albumId, nextFav)
+                app.favouriteChanges.tryEmit(albumId to nextFav)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Revert optimistic toggle if the server refused or was unreachable.
+                app.favouriteAlbumIds.value = if (wasFav) app.favouriteAlbumIds.value + albumId else app.favouriteAlbumIds.value - albumId
+            }
+        }
+    }
     /** "Caching 12 of 40" while "Load for offline" runs (the queue sheet shows it; DL-1 shared state). */
     private fun queueProgress(): String {
         val state = app.offlineLibrary.value?.downloads?.value ?: return ""
@@ -491,6 +530,7 @@ class PlaybackService : MediaLibraryService() {
         dev.coda.android.diag.BatteryLog.playback(dev.coda.android.diag.BatteryIds.PLAYBACK_IDLE)
         AudioDetailsHub.provider = null
         saveOnExit()
+        wearSync?.stop(); wearSync = null
         handoff?.close(); app.handoffOffer.value = null; app.handoffKeepsMine.value = null
         guard?.release(); scope.cancel()
         app.playbackActive.value = false
@@ -512,6 +552,8 @@ const val HANDOFF_REFRESH = "dev.coda.handoff.REFRESH"
 const val SHUFFLE_REMAINING = "dev.coda.queue.SHUFFLE_REMAINING"
 
 const val HANDOFF_UNDO_DISMISS = "dev.coda.handoff.UNDO_DISMISS"
+const val WEAR_TOGGLE_FAVOURITE = "dev.coda.wear.TOGGLE_FAVOURITE"
+const val WEAR_REQUEST_SYNC = "dev.coda.wear.REQUEST_SYNC"
 
 /** The UI went away mid-decode; the waveform is computed when it returns (not a failed song). */
 private class WaveformDeferred : Exception()

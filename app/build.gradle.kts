@@ -144,6 +144,8 @@ dependencies {
     implementation(files("libs/media3-ffmpeg-mp3-1.11.1.aar"))
     implementation("androidx.media3:media3-datasource-okhttp:1.11.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    implementation(libs.play.services.wearable)
+    implementation(libs.kotlinx.coroutines.play.services)
     compileOnly("org.checkerframework:checker-qual:3.49.0")
     testImplementation(libs.junit)
     testImplementation(libs.mockwebserver)

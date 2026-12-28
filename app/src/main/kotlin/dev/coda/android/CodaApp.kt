@@ -78,6 +78,10 @@ class CodaApp : Application() {
     @Volatile internal var freeSpaceOverride: dev.coda.core.cache.FreeSpace? = null
     /** The player is playing or buffering (published by the playback service; a paused service is idle). */
     val playbackActive = kotlinx.coroutines.flow.MutableStateFlow(false)
+    /** Current session's favourite album IDs, mirrored for tethered Wear OS sync. */
+    val favouriteAlbumIds = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    /** Emitted when a favourite is toggled outside the UI (e.g. from Wear OS) so the phone UI refreshes. */
+    val favouriteChanges = kotlinx.coroutines.flow.MutableSharedFlow<Pair<String, Boolean>>(extraBufferCapacity = 8)
     /** Screen state and "screen off and playing", the one place the background traffic asks. */
     lateinit var quietPlayback: dev.coda.android.playback.QuietPlayback
         private set
@@ -272,12 +276,12 @@ class CodaApp : Application() {
                 // Signing out, or signing in as another user or server, forgets the kept playback colour.
                 val account = accountKeyOf(state)
                 // Also the in-memory playback subject (else the next sign-in derives and stores the old one again).
-                if (state is dev.coda.android.session.SessionState.SignedOut && signedIn) { accents.forgetPlayback(); playbackAccent.clear() }
+                if (state is dev.coda.android.session.SessionState.SignedOut && signedIn) { accents.forgetPlayback(); playbackAccent.clear(); favouriteAlbumIds.value = emptySet() }
                 // The signed-out account's local queue copy goes too (also when the playback service never saw it, e.g. a cold NeedsLogin).
                 if (state is dev.coda.android.session.SessionState.SignedOut) lastAccount?.let { key ->
                     kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { dev.coda.android.playback.OwnQueueFiles.forget(this@CodaApp, key) }
                 }
-                if (account != null && lastAccount != null && account != lastAccount) { accents.forgetPlayback(); playbackAccent.clear() }
+                if (account != null && lastAccount != null && account != lastAccount) { accents.forgetPlayback(); playbackAccent.clear(); favouriteAlbumIds.value = emptySet() }
                 // Signed out, or another user or server: the old server's answers say nothing about the next one.
                 if (dev.coda.android.net.AccountSwitch.leftAccount(lastAccount, account, state is dev.coda.android.session.SessionState.SignedOut))
                     dev.coda.android.net.AccountSwitch.forgetServer(reachability, serverGate)

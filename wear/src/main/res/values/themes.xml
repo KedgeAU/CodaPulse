@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.CodaPulse.Wear" parent="android:Theme.DeviceDefault">
+        <item name="android:windowBackground">#FF1A1B26</item>
+        <item name="android:colorBackground">#FF1A1B26</item>
+    </style>
+</resources>

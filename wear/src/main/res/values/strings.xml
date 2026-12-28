@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CodaPulse</string>
+    <string name="tile_label">Now Playing</string>
+    <string name="tile_description">Control CodaPulse music playback on your phone</string>
+    <string name="idle_title">CodaPulse</string>
+    <string name="idle_subtitle">Nothing playing</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_next">Next track</string>
+    <string name="cd_previous">Previous track</string>
+    <string name="cd_favourite">Favourite</string>
+    <string name="cd_unfavourite">Remove favourite</string>
+    <string name="cd_album_art">Album artwork</string>
+    <string name="cd_open_app">Open CodaPulse</string>
+</resources>
