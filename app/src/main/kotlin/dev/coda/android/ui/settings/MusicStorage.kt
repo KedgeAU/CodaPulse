@@ -49,8 +49,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** design-ca3 tokens not in the colour scheme. */
-private val Caution = Color(0xFFF2C46B)
-private val Danger = Color(0xFFE5675E)
+private val Caution = dev.coda.android.ui.theme.StormCaution
+private val Danger = dev.coda.android.ui.theme.StormDanger
 
 /** The row type of the grouped Settings (SettingsRow), for the rows this page draws itself (presets, sliders). */
 private val RowTitle @Composable get() = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.Medium)
@@ -149,7 +149,7 @@ fun MusicStorageScreen(back: () -> Unit) {
 
     dev.coda.android.ui.common.ColumnPage("Music storage", back, "musicStorage") {
         // What Music storage is, in the dim small style under the title, above the status card.
-        Text("Coda uses free space on your phone to build an offline library from the music you play. It gives the space back when your phone needs it.",
+        Text("CodaPulse uses free space on your phone to build an offline library from the music you play. It gives the space back when your phone needs it.",
             Modifier.padding(start = 24.dp, end = 24.dp, bottom = 8.dp), style = SmallText, color = SettingsTextDim)
         Spacer(Modifier.height(4.dp))
         StatusCard(summary)
@@ -163,7 +163,7 @@ fun MusicStorageScreen(back: () -> Unit) {
         SettingsCard {
             StepSetting("Keep free", stops.map { "$it GB" }, freeIndex, tag = "keepFree", library = host,
                 candidate = { saved.copy(keepFreeBytes = stops[it] * CachePolicy.GB) },
-                text = "Coda removes music from its offline library to keep at least this much free for photos, videos and apps. It only cleans up while it's running, so a bigger margin is safer and a smaller one keeps more music offline.",
+                text = "CodaPulse removes music from its offline library to keep at least this much free for photos, videos and apps. It only cleans up while it's running, so a bigger margin is safer and a smaller one keeps more music offline.",
                 idle = pending == null) { change(saved.copy(keepFreeBytes = stops[it] * CachePolicy.GB)) }
         }
 
@@ -182,7 +182,7 @@ fun MusicStorageScreen(back: () -> Unit) {
                 CustomTimes(saved, host, ::change, idle = pending == null)
             }
         }
-        Text("While your server can't be reached, music only leaves when Coda needs the space. Albums and playlists set to Prefer offline go last.", Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
+        Text("While your Navidrome server can't be reached, music only leaves when CodaPulse needs the space. Albums and playlists set to Prefer offline go last.", Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp),
             style = SmallText, color = SettingsTextDim)
     }
 
@@ -213,12 +213,12 @@ private sealed interface BarPaint {
     data class Solid(val color: Color) : BarPaint
     data class Stripes(val base: Color, val stripe: Color) : BarPaint
 }
-private val Neutral = Color(0xFFF1F1EE)
+private val Neutral = dev.coda.android.ui.theme.StormText1
 private val OtherPaint = BarPaint.Solid(Neutral.copy(alpha = .36f))
 private val AvailablePaint = BarPaint.Solid(Neutral.copy(alpha = .17f))
 private val KeepFreePaint = BarPaint.Stripes(Neutral.copy(alpha = .05f), Neutral.copy(alpha = .20f))
 private val KeepFreeOverPaint = BarPaint.Stripes(Caution.copy(alpha = .12f), Caution.copy(alpha = .55f))
-private val CleanUpPaint = BarPaint.Stripes(Color(0xFF0A0C0E).copy(alpha = .9f), Caution)
+private val CleanUpPaint = BarPaint.Stripes(dev.coda.android.ui.theme.StormDeep.copy(alpha = .9f), Caution)
 
 /** One source for a bar part and its legend swatch, so the two always match. */
 @Composable
@@ -267,7 +267,7 @@ private fun StatusCard(measured: CacheSummary?) {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(summary?.let { size(it.totalBytes) } ?: "–", style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
                     fontWeight = FontWeight.SemiBold)
-                Text("  used by Coda", style = RowText, color = SettingsText2)
+                Text("  used by CodaPulse", style = RowText, color = SettingsText2)
             }
             StorageBar(summary)
             if (summary != null) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -278,7 +278,7 @@ private fun StatusCard(measured: CacheSummary?) {
                     if (summary.cleanUpBytes > 0) BreakdownRow("To clean up", size(summary.cleanUpBytes), "storageRowCleanUp", CleanUpPaint,
                         color = Caution, indent = 18.dp)
                 }
-                BreakdownRow("Available to Coda", summary.availableText, "storageRowAvailable", paintFor(StorageSegment.AVAILABLE, summary))
+                BreakdownRow("Available to CodaPulse", summary.availableText, "storageRowAvailable", paintFor(StorageSegment.AVAILABLE, summary))
                 BreakdownRow("Keep free", summary.keepFreeText, "storageRowKeepFree", paintFor(StorageSegment.KEEP_FREE, summary),
                     color = if (summary.belowLine) Caution else null)
                 if (summary.otherBytes > 0) BreakdownRow(CacheSummary.OTHER, size(summary.otherBytes), "storageRowOther",
@@ -476,7 +476,7 @@ internal fun TracksAheadSetting() {
     var ahead by remember { mutableIntStateOf(4) }
     LaunchedEffect(Unit) { ahead = withContext(Dispatchers.IO) { app.cacheSettings.loadTracksAhead() } }
     StepSetting("Songs cached ahead", (2..10).map { "$it songs" }, ahead - 2, tag = "tracksAhead", library = null, candidate = null,
-        text = "Coda saves the next songs in your queue so they play without a gap, also on a weak connection.",
+        text = "CodaPulse saves the next songs in your queue so they play without a gap, also on a weak connection.",
         rowTag = "tracksAheadRow", sliderTag = "tracksAheadSlider",
         icon = Icons.AutoMirrored.Outlined.QueueMusic) { val next = it + 2; ahead = next; scope.launch { app.cacheSettings.setTracksAhead(next) } }
 }
@@ -535,7 +535,7 @@ internal fun FreeSpaceSheet(pending: Pending, ahead: Int, onRefresh: (CachePlann
                         "now ${size(plan.bytes)}.", Modifier.padding(top = 8.dp).testTag("changedWhileOpen"),
                         style = MaterialTheme.typography.bodyMedium, color = Caution)
                 }
-                Text("Coda deletes this music now:", Modifier.padding(top = 12.dp, bottom = 4.dp), style = MaterialTheme.typography.bodyMedium)
+                Text("CodaPulse deletes this music now:", Modifier.padding(top = 12.dp, bottom = 4.dp), style = MaterialTheme.typography.bodyMedium)
                 val notKept = plan.notKeptFiles
                 val sets = plan.keptSetsGone
                 val keptBytes = plan.keptFiles.sumOf { it.bytes }
@@ -548,7 +548,7 @@ internal fun FreeSpaceSheet(pending: Pending, ahead: Int, onRefresh: (CachePlann
                     SheetRow(listOfNotNull("Preferred offline", sets.takeIf { it.isNotEmpty() }?.let { "${it.size} ${kinds(it)}" },
                         shown.takeIf { it.isNotEmpty() }).joinToString(" · "), keptBytes)
                 }
-                if (plan.missingBytes > 0) Text("Even then, ${size(plan.missingBytes)} is missing. Until there's room, Coda reads ahead less and streams the rest.",
+                if (plan.missingBytes > 0) Text("Even then, ${size(plan.missingBytes)} is missing. Until there's room, CodaPulse reads ahead less and streams the rest.",
                     Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = Caution)
                 Text("What's playing and the next $ahead songs stay${if (anyKept) ", and so does any album or playlist you prefer offline that they're in" else ""}. Anything deleted downloads again when you play it.",
                     Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -557,7 +557,7 @@ internal fun FreeSpaceSheet(pending: Pending, ahead: Int, onRefresh: (CachePlann
                 TextButton(onClick = onCancel, Modifier.testTag("freeSpaceCancel"), enabled = !pending.deleting) { Text("Cancel") }
                 Spacer(Modifier.width(8.dp))
                 Button(onClick = onConfirm, enabled = !pending.deleting, modifier = Modifier.testTag("freeSpaceDelete"),
-                    colors = ButtonDefaults.buttonColors(containerColor = Danger, contentColor = Color(0xFF2A0B08))) {
+                    colors = ButtonDefaults.buttonColors(containerColor = Danger, contentColor = dev.coda.android.ui.theme.StormDeep)) {
                     Text(if (pending.deleting) "Deleting…" else "Delete ${size(plan.bytes)}")
                 }
             }

@@ -19,8 +19,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Spec §3.1 `base`: window background and the page-dye end colour. */
-val Base = Color(0xFF090B0D)
+/** Tokyo Storm `base` / `pageBase`: window background and the page-dye end colour. */
+val Base = Color(0xFF24283B)
 
 /** The page-dye middle stop sits at 520 dp of the 808 dp reference window. */
 internal const val DyeMiddleStop = 520f / 808f

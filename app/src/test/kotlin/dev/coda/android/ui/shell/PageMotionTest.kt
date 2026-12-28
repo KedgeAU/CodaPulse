@@ -63,10 +63,10 @@ class PageMotionTest {
         assertTrue(frames.filter { it.t < PageMotion.CAP_MS }.none { it.frame.visible })
         val first = frames.visible().first()
         assertEquals(PageMotion.CAP_MS, first.frame.revealedAt)
-        // Neutral roles: grey play button with a white icon, no dye.
-        assertEquals(Color(0xFF3A3D42), first.roles.fill)
+        // Neutral roles: Storm outline play button with a white icon, no dye.
+        assertEquals(dev.coda.android.ui.theme.StormOutline, first.roles.fill)
         assertEquals(Color.White, first.roles.onFill)
-        assertEquals(Color(0xFF08090A), first.roles.page)
+        assertEquals(dev.coda.android.ui.theme.Base, first.roles.page)
         frames.filter { it.t in PageMotion.CAP_MS until 400 }.forEach { assertEquals(NeutralPageAccent, it.roles) }
         // Then every role moves monotonically to the album colour over 450 ms.
         val fade = frames.filter { it.t >= 400 }

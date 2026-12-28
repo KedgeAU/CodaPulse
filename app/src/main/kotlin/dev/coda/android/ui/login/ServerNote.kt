@@ -26,7 +26,7 @@ internal fun isIncompleteServerInput(input: String): Boolean {
  * phone does not trust is something to know. Everything else keeps the chip's own states.
  */
 internal enum class ServerNote(val text: String) {
-    NoServerYet("No music server found here yet"),
+    NoServerYet("No Navidrome server found here yet"),
     CertificateNotTrusted("Certificate not trusted by this phone"),
 }
 
@@ -39,4 +39,4 @@ internal fun serverNote(check: ServerCheck?): ServerNote? = when {
 
 /** Shown when the certificate note is tapped. */
 internal const val CertificateExplanation =
-    "This phone can't verify the server's certificate, so Coda won't sign in here. It may be self-signed or made for another name."
+    "This phone can't verify the Navidrome server's certificate, so CodaPulse won't sign in here. It may be self-signed or made for another name."

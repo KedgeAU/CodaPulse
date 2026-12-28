@@ -380,11 +380,11 @@ fun offlineLineReserve(): Dp = with(LocalDensity.current) {
     maxOf(OfflineLineHeight, 16.sp.toDp() * (if (fontScale > StackAbove) 2 else 1) + 8.dp) + 2.dp
 }
 
-private val LineSurface = Color(0xD116191D)
-private val LineHair = Color.White.copy(alpha = .06f)
-private val Text1 = Color(0xFFF1F1EE)
-private val Text2 = Text1.copy(alpha = .66f)
-private val Caution = Color(0xFFF2C46B)
+private val LineSurface = dev.coda.android.ui.theme.StormDeep.copy(alpha = .92f)
+private val LineHair = dev.coda.android.ui.theme.StormOutline.copy(alpha = .5f)
+private val Text1 = dev.coda.android.ui.theme.StormText1
+private val Text2 = dev.coda.android.ui.theme.StormText2
+private val Caution = dev.coda.android.ui.theme.StormCaution
 private val lineMotion = 200
 /** The offer's touch target (48 dp), of which the visible line is the bottom 28 dp. */
 val OfferHitHeight: Dp = 48.dp
@@ -478,11 +478,11 @@ fun CantLoadBlock(title: String, body: String, retry: () -> Unit, modifier: Modi
 private fun OfferBlock(choose: () -> Unit, retry: () -> Unit, modifier: Modifier) {
     Box(modifier.fillMaxWidth().stateBlockRoom().testTag("offerBlock"), contentAlignment = Alignment.Center) {
         Column(Modifier.padding(StateBlockPadding), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Default.Error, null, Modifier.size(48.dp), tint = Color(0xFF707479))
+            Icon(Icons.Default.Error, null, Modifier.size(48.dp), tint = dev.coda.android.ui.theme.StormText3)
             Text("Server unreachable", Modifier.padding(top = 12.dp).semantics { heading() }, fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center)
             Text("This page isn't saved on this phone yet, so it can't be shown until the server answers.",
-                Modifier.padding(top = 4.dp), fontSize = 13.sp, color = Color(0xFFA0A09D), textAlign = TextAlign.Center)
+                Modifier.padding(top = 4.dp), fontSize = 13.sp, color = dev.coda.android.ui.theme.StormText2, textAlign = TextAlign.Center)
             FilledTonalButton(onClick = choose, Modifier.padding(top = 16.dp).testTag("offerAction")) { Text("Show what's on the phone") }
             TextButton(onClick = retry, Modifier.testTag("stateAction")) { Text("Retry") }
         }

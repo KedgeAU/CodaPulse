@@ -133,7 +133,7 @@ class ServerCheckPauseTest {
         // The http fallback met another web server: the https failure stays for Sign in, the field shows the hint.
         assertEquals(ServerNote.NoServerYet, serverNote(ServerCheck.Failed(untrusted = false, otherServer = true)))
         assertNull(serverNote(ServerCheck.Failed(untrusted = false)))
-        assertEquals("No music server found here yet", ServerNote.NoServerYet.text)
+        assertEquals("No Navidrome server found here yet", ServerNote.NoServerYet.text)
         // A certificate this phone does not trust: information with an explanation.
         assertEquals(ServerNote.CertificateNotTrusted, serverNote(ServerCheck.Failed(untrusted = true)))
         assertEquals("Certificate not trusted by this phone", ServerNote.CertificateNotTrusted.text)

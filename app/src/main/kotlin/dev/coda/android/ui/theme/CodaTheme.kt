@@ -9,32 +9,43 @@ import androidx.compose.ui.graphics.Color
 import dev.coda.core.accent.DisplayedAccent
 
 
-private val Text1 = Color(0xFFF1F1EE)
+/** Tokyo Storm palette tokens shared across CodaPulse UI surfaces. */
+internal val StormDeep = Color(0xFF1A1B26)
+internal val StormSurface = Color(0xFF292E42)
+internal val StormOutline = Color(0xFF414868)
+internal val StormText1 = Color(0xFFC0CAF5)
+internal val StormText2 = Color(0xFFA9B1D6)
+internal val StormText3 = Color(0xFF565F89)
+internal val StormBrand = Color(0xFF7AA2F7)
+internal val StormBrandFallback = Color(0xFF7DCFFF)
+internal val StormOnline = Color(0xFF9ECE6A)
+internal val StormCaution = Color(0xFFFF9E64)
+internal val StormDanger = Color(0xFFF7768E)
 
 /**
- * The fixed, neutral part of the Material scheme. Every accent slot (primary, secondary, tertiary, their
- * containers, surface tint) comes from an [AccentState] through [withAccent], so no surface picks up brand gold or
+ * The fixed, neutral part of the Material scheme in Tokyo Storm. Every accent slot (primary, secondary, tertiary, their
+ * containers, surface tint) comes from an [AccentState] through [withAccent], so no surface picks up legacy gold or
  * Material's default lavender through a component default.
  */
 internal fun codaColorScheme(accent: AccentState): ColorScheme = darkColorScheme(
-    background = Base, onBackground = Text1,
-    surface = Color(0xFF121417), onSurface = Text1, onSurfaceVariant = Color(0xFFA0A09D),
-    surfaceVariant = Color(0xFF1A1C20), surfaceDim = Base, surfaceBright = Color(0xFF22252A),
-    surfaceContainerLowest = Base, surfaceContainerLow = Color(0xFF131518), surfaceContainer = Color(0xFF121417),
-    surfaceContainerHigh = Color(0xFF1A1C20), surfaceContainerHighest = Color(0xFF22252A),
-    inverseSurface = Text1, inverseOnSurface = Base,
-    outline = Color.White.copy(alpha = .22f), outlineVariant = Color.White.copy(alpha = .09f), scrim = Color.Black,
-    error = Color(0xFFE5675E), onError = Color(0xFF2A0B08), errorContainer = Color(0xFF3A1714), onErrorContainer = Color(0xFFF2B8B3),
+    background = Base, onBackground = StormText1,
+    surface = StormSurface, onSurface = StormText1, onSurfaceVariant = StormText2,
+    surfaceVariant = StormSurface, surfaceDim = StormDeep, surfaceBright = StormSurface,
+    surfaceContainerLowest = StormDeep, surfaceContainerLow = StormDeep, surfaceContainer = StormSurface,
+    surfaceContainerHigh = StormSurface, surfaceContainerHighest = StormSurface,
+    inverseSurface = StormText1, inverseOnSurface = StormDeep,
+    outline = StormOutline, outlineVariant = StormOutline.copy(alpha = .5f), scrim = StormDeep,
+    error = StormDanger, onError = StormDeep, errorContainer = srgbLerp(StormDeep, StormDanger, .25f), onErrorContainer = StormText1,
 ).withAccent(accent)
 
 /** All accent slots of the scheme from one accent's roles: the text tone for content, the container for fills. */
 internal fun ColorScheme.withAccent(accent: AccentState): ColorScheme {
-    val onText = Color.Black.copy(alpha = .82f)
+    val onText = StormDeep
     return copy(
-        primary = accent.text, onPrimary = onText, primaryContainer = accent.container, onPrimaryContainer = Text1,
+        primary = accent.text, onPrimary = onText, primaryContainer = accent.container, onPrimaryContainer = StormText1,
         inversePrimary = accent.accent,
-        secondary = accent.text, onSecondary = onText, secondaryContainer = accent.container, onSecondaryContainer = Text1,
-        tertiary = accent.text, onTertiary = onText, tertiaryContainer = accent.container, onTertiaryContainer = Text1,
+        secondary = accent.text, onSecondary = onText, secondaryContainer = accent.container, onSecondaryContainer = StormText1,
+        tertiary = accent.text, onTertiary = onText, tertiaryContainer = accent.container, onTertiaryContainer = StormText1,
         surfaceTint = accent.surface,
         primaryFixed = accent.text, primaryFixedDim = accent.text, onPrimaryFixed = onText, onPrimaryFixedVariant = onText,
         secondaryFixed = accent.text, secondaryFixedDim = accent.text, onSecondaryFixed = onText, onSecondaryFixedVariant = onText,

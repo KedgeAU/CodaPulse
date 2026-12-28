@@ -89,7 +89,7 @@ internal fun FormatChip(playing: AudioDetailsInput?) {
 internal fun ErrorLine(reason: String, skip: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth().testTag("trackError"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f)) {
-            Text("Can't play this song", color = Color(0xFFF2777A), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("Can't play this song", color = dev.coda.android.ui.theme.StormDanger, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(reason, Modifier.testTag("trackErrorReason"), fontSize = 12.sp, lineHeight = 16.sp,
                 color = Color.White.copy(alpha = .66f), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
@@ -120,7 +120,7 @@ internal fun ConnectionLine(title: String, retrySeconds: Long) {
         PoliteAnnouncement("Waiting for connection", "connectionAnnouncement")
     }
     if (details) AlertDialog(onDismissRequest = { details = false }, title = { Text("Waiting for connection") },
-        text = { Text("“$title” isn't on this phone yet. Coda caches the songs that come next; this one wasn't downloaded before the connection dropped. Playback resumes on its own when the server answers.",
+        text = { Text("“$title” isn't on this phone yet. CodaPulse caches the songs that come next; this one wasn't downloaded before the connection dropped. Playback resumes on its own when Navidrome answers.",
             Modifier.testTag("connectionDetails")) },
         confirmButton = { TextButton(onClick = { details = false }) { Text("OK") } })
 }

@@ -419,7 +419,7 @@ internal fun PlayerLayer(
                             drawRect(accent.page); drawPageBackdrop(accent)
                         } else {
                             // One Voice: the container starts in the dock's own surface colour.
-                            drawRect(dev.coda.android.ui.theme.srgbLerp(dev.coda.android.ui.theme.srgbLerp(Color(0xFF15171A), accent.accent, dockTint), accent.page, (amount / .6f).coerceAtMost(1f)))
+                            drawRect(dev.coda.android.ui.theme.srgbLerp(dev.coda.android.ui.theme.srgbLerp(dev.coda.android.ui.theme.StormDeep, accent.accent, dockTint * 0.6f), accent.page, (amount / .6f).coerceAtMost(1f)))
                             drawPageBackdrop(accent, (amount / .6f).coerceAtMost(1f), amount)
                         }
                         contentScope.drawContent()

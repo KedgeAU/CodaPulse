@@ -88,7 +88,7 @@ fun SettingsScreen(replayGain: Boolean, setReplayGain: (Boolean) -> Unit, signOu
         }
         Spacer(Modifier.height(14.dp))
         SettingsCard {
-            SettingsRow("About Coda", Modifier.testTag("settingsAbout"), icon = Icons.Outlined.Info,
+            SettingsRow("About CodaPulse", Modifier.testTag("settingsAbout"), icon = Icons.Outlined.Info,
                 subtitle = "${dev.coda.android.ui.about.versionLine} · licences", onClick = { about = true }, chevron = true)
         }
         // Debug and preview builds only; release compiles an empty inline stub and skips the card.

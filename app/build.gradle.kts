@@ -33,7 +33,7 @@ android {
 
     defaultConfig {
         // Isolate device acceptance when other worktrees use the shared emulator.
-        applicationId = providers.gradleProperty("coda.qaApplicationId").getOrElse("dev.coda.android")
+        applicationId = providers.gradleProperty("coda.qaApplicationId").getOrElse("au.kedge.codapulse")
         minSdk = 36
         targetSdk = 36
         testInstrumentationRunner = "dev.coda.android.CodaTestRunner"
@@ -47,8 +47,8 @@ android {
         // Android Auto lists every installed build with the media-browser action and car meta-data, all with the
         // same icon, and keeps a stale entry after a test build is uninstalled. Test builds (coda.qaApplicationId)
         // opt in with -Pcoda.qaAuto=true; the PO's build always registers. Explicit binds (tests, Media3) still work.
-        // Keyed on the resulting id: the PO's dev.coda.android is always listed, however it is built.
-        val autoListed = applicationId == "dev.coda.android" || providers.gradleProperty("coda.qaAuto").orNull == "true"
+        // Keyed on the resulting id: au.kedge.codapulse is always listed, however it is built.
+        val autoListed = applicationId == "au.kedge.codapulse" || providers.gradleProperty("coda.qaAuto").orNull == "true"
         manifestPlaceholders["autoBrowseAction"] =
             if (autoListed) "android.media.browse.MediaBrowserService" else "dev.coda.android.qa.MEDIA_BROWSER_NOT_LISTED"
         manifestPlaceholders["autoCarAppMetaData"] =
@@ -78,7 +78,7 @@ android {
             signingConfigs.findByName("release")?.let { signingConfig = it }
         }
         debug {
-            resValue("string", "app_name", providers.gradleProperty("coda.qaLabel").getOrElse("Coda"))
+            resValue("string", "app_name", providers.gradleProperty("coda.qaLabel").getOrElse("CodaPulse"))
             listOf("serverUrl", "username", "password").forEach { key ->
                 buildConfigField("String", "QA_" + key.uppercase(), qaLiteral("coda.qa.$key"))
             }
@@ -88,7 +88,7 @@ android {
         initWith(buildTypes.getByName("release"))
         signingConfig = signingConfigs.getByName("debug")
         matchingFallbacks += "release"
-        resValue("string", "app_name", providers.gradleProperty("coda.qaLabel").getOrElse("Coda test FX-3"))
+        resValue("string", "app_name", providers.gradleProperty("coda.qaLabel").getOrElse("CodaPulse test FX-3"))
     }
     sourceSets.getByName("test").java.srcDir("../buildSrc/src/main/java")
     // Pure helpers of the device-test settings gate, unit-tested on the JVM and used by the androidTest SystemSettings.

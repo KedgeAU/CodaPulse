@@ -36,7 +36,7 @@ fun AboutScreen(back: () -> Unit) {
         return
     }
     dev.coda.android.ui.shell.PageBackHandler(onBack = back)
-    dev.coda.android.ui.common.ColumnPage("About Coda", back, "about") {
+    dev.coda.android.ui.common.ColumnPage("About CodaPulse", back, "about") {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             // The launcher icon: its two 108-unit adaptive layers, cropped to the visible 72 units.
@@ -44,7 +44,7 @@ fun AboutScreen(back: () -> Unit) {
                 Image(painterResource(R.drawable.ic_launcher_background), null, Modifier.requiredSize(96.dp))
                 Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(96.dp))
             }
-            Text("Coda", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold))
+            Text("CodaPulse", style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.SemiBold))
             Text(versionLine, style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"), color = SettingsText2)
         }
         SettingsCard {

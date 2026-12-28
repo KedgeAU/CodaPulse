@@ -13,22 +13,34 @@ import androidx.compose.ui.graphics.luminance
 import dev.coda.core.accent.*
 
 fun ArtworkColor.composeColor() = Color(red.toFloat(), green.toFloat(), blue.toFloat())
-data class AccentState(val accent: Color, val text: Color, val fill: Color, val page: Color, val container: Color, val surface: Color, val playerBackdrop: Boolean = false, val homeGlow: Float = .30f) {
-    val onFill: Color get() = if (fill.luminance() > 0.46f) Color.Black.copy(alpha = 0.82f) else Color.White
+data class AccentState(val accent: Color, val text: Color, val fill: Color, val page: Color, val container: Color, val surface: Color, val playerBackdrop: Boolean = false, val homeGlow: Float = .18f) {
+    val onFill: Color get() = if (fill.luminance() > 0.32f) StormDeep else Color.White
     /** Page-dye middle stop, lerp(base, page, 0.55). */
     val pageMiddle: Color get() = srgbLerp(Base, page, 0.55f)
 
     companion object {
-        /** The derived roles of [selection], without animation. */
+        /** The derived roles of [selection], without animation, kept subtle over the Tokyo Storm base. */
         fun of(selection: AccentSelection, playerBackdrop: Boolean = false): AccentState {
+            if (selection.kind == AccentSelectionKind.brand) {
+                return AccentState(
+                    accent = StormBrand,
+                    text = StormBrandFallback,
+                    fill = StormBrand,
+                    page = srgbLerp(Base, StormBrand, if (playerBackdrop) 0.16f else 0.12f),
+                    container = srgbLerp(StormSurface, StormBrand, 0.22f),
+                    surface = srgbLerp(StormDeep, StormBrand, 0.10f),
+                    playerBackdrop = playerBackdrop,
+                    homeGlow = 0.18f,
+                )
+            }
             val roles = AccentRoles.from(selection)
             val accent = roles.accent.composeColor()
             return AccentState(accent, roles.text.composeColor(), roles.fill.composeColor(),
-                srgbLerp(Color(0xFF08090A), accent, when {
-                    playerBackdrop -> OneVoice.playerDye(selection)
-                    else -> OneVoice.pageDye(selection)
+                srgbLerp(Base, accent, when {
+                    playerBackdrop -> OneVoice.playerDye(selection) * 0.50f
+                    else -> OneVoice.pageDye(selection) * 0.45f
                 }),
-                srgbLerp(Base, accent, 0.30f), srgbLerp(Color(0xFF15171A), accent, 0.12f), playerBackdrop, OneVoice.homeGlow(selection))
+                srgbLerp(StormSurface, accent, 0.22f), srgbLerp(StormDeep, accent, 0.10f), playerBackdrop, OneVoice.homeGlow(selection) * 0.55f)
         }
     }
 }
@@ -104,12 +116,11 @@ fun rememberTileAccent(coverId: String?): AccentState? {
 }
 
 /**
- * Neutral page roles, used while a page's own colour is not ready past the 150 ms cap: play button
- * #3A3D42 with a white icon, no dye, neutral text and containers. Never derived from artwork.
+ * Neutral page roles, used while a page's own colour is not ready past the 150 ms cap.
  */
 internal val NeutralPageAccent = AccentState(
-    accent = Color(0xFF3A3D42), text = Color(0xFFF1F1EE).copy(alpha = .72f), fill = Color(0xFF3A3D42), page = Color(0xFF08090A),
-    container = Color(0xFF1D2024), surface = Color(0xFF15171A))
+    accent = StormOutline, text = StormText2, fill = StormOutline, page = Base,
+    container = StormSurface, surface = StormDeep)
 
 /** Every role of this accent moved [fraction] of the way towards [to] (sRGB, like the 450 ms accent tween's endpoints). */
 internal fun AccentState.mix(to: AccentState, fraction: Float) = AccentState(srgbLerp(accent, to.accent, fraction),
@@ -125,9 +136,10 @@ internal fun srgbLerp(start: Color, end: Color, fraction: Float): Color {
 }
 
 /**
- * Fixed sign-in and re-login palette (cyan instead of Espresso): the no-artwork roles of
- * `ArtworkColor.fallback` from tokens.json `color.examples.noArtwork`. Never substitutes an artwork-derived accent.
+ * Fixed sign-in and re-login palette in Tokyo Storm (brand blue #7aa2f7 + cyan fallback #7dcfff).
  */
 internal val LoginAccent = AccentState(
-    accent = Color(0xFF2B7A82), text = Color(0xFF77C3CB), fill = Color(0xFF2B7A82), page = Color(0xFF16363A),
-    container = Color(0xFF132C30), surface = Color(0xFF19272B))
+    accent = StormBrand, text = StormBrandFallback, fill = StormBrand,
+    page = srgbLerp(Base, StormBrand, 0.16f),
+    container = srgbLerp(StormSurface, StormBrand, 0.22f),
+    surface = srgbLerp(StormDeep, StormBrand, 0.12f))

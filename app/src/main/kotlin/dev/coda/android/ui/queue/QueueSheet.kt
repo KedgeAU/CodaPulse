@@ -73,7 +73,7 @@ import androidx.compose.ui.platform.LocalDensity
 import dev.coda.core.library.QueueReorder
 import kotlin.math.abs
 
-private val QueueSurface = Color(0xFF131518)
+private val QueueSurface = dev.coda.android.ui.theme.StormDeep
 /** Every way out of the sheet (back, scrim, TalkBack, header drag, "Go to album") ends here; [action] runs at most once. */
 internal class DismissOnce(private val action: () -> Unit) {
     private var done = false
@@ -398,7 +398,7 @@ fun QueueSheet(controller: MediaController, revision: Int, fetcher: CoverArtFetc
     ModalBottomSheet(onDismissRequest = { onDismiss() }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         sheetGesturesEnabled = false,
         scrimColor = Color.Black.copy(alpha = .32f * (1f - sheetDrag.progress)),
-        containerColor = QueueSurface, contentColor = Color(0xFFF1F1EE),
+        containerColor = QueueSurface, contentColor = dev.coda.android.ui.theme.StormText1,
         // The handle bar sits inside the one drag area below, together with the gap and the "Queue" header.
         dragHandle = null,
         // M3 only exposes the TalkBack dismiss action together with its drag gestures, which are off here.
@@ -580,7 +580,7 @@ private fun QueueAlbum(entry: QueueEntry, tracks: List<QueueEntry>, fetcher: Cov
     playing: Boolean = false, accent: Color = Color.White, toggle: (() -> Unit)? = null) {
     var pressed by remember { mutableStateOf(false) }
     val latestToggle by rememberUpdatedState(toggle)
-    Row(Modifier.fillMaxWidth().background(if (pressed) Color(0xFF34373C) else Color(0xFF1D1F22))
+    Row(Modifier.fillMaxWidth().background(if (pressed) dev.coda.android.ui.theme.StormOutline else dev.coda.android.ui.theme.StormSurface)
         .then(rowSemantics)
         .semantics(mergeDescendants = true) {
             stateDescription = if (closed) "Collapsed" else "Expanded"
@@ -634,7 +634,7 @@ internal fun AlbumSubtitle(tracks: List<QueueEntry>, fontSize: androidx.compose.
 
 @Composable
 internal fun QueueTrack(entry: QueueEntry, played: Boolean, current: Boolean, standalone: Boolean, multiDisc: Boolean, fetcher: CoverArtFetcher, unavailable: Boolean, accent: AccentState,
-    rowSemantics: Modifier = Modifier, surface: Color = QueueSurface, currentSurface: Color = Color(0xFF242528), play: () -> Unit) {
+    rowSemantics: Modifier = Modifier, surface: Color = QueueSurface, currentSurface: Color = dev.coda.android.ui.theme.StormSurface, play: () -> Unit) {
     // Dim contents only: the opaque backing must never fade and reveal the moving backdrop.
     val viewConfiguration = LocalViewConfiguration.current
     val guard = remember(viewConfiguration) { QueueTapGuard { viewConfiguration.longPressTimeoutMillis } }
@@ -681,8 +681,8 @@ private fun QueueSwipe(modifier: Modifier, enabled: Boolean, remove: () -> Unit,
     }
     SwipeToDismissBox(state = dismiss, enableDismissFromStartToEnd = false, enableDismissFromEndToStart = enabled, modifier = modifier,
         backgroundContent = {
-            Row(Modifier.fillMaxSize().background(Color(0xFFE5675E)).padding(end = 20.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Delete, null, tint = Color(0xFF2A0B08)); Text("Remove", color = Color(0xFF2A0B08))
+            Row(Modifier.fillMaxSize().background(dev.coda.android.ui.theme.StormDanger).padding(end = 20.dp), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Delete, null, tint = dev.coda.android.ui.theme.StormDeep); Text("Remove", color = dev.coda.android.ui.theme.StormDeep)
             }
         }) { content() }
 }

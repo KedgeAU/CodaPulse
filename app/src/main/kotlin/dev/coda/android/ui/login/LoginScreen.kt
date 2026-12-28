@@ -428,7 +428,7 @@ fun LoginScreen(repository: SessionRepository) {
                     .onPlaced { geo.logo(it.positionInParent(), it.size.width, it.size.height) }
                     .graphicsLayer { apply(brandAt()?.logo) })
                 Spacer(Modifier.height(30.dp))
-                Text("Coda", Modifier.align(brandAlign).padding(horizontal = 20.dp)
+                Text("CodaPulse", Modifier.align(brandAlign).padding(horizontal = 20.dp)
                     .onPlaced { geo.word(it.positionInParent(), it.size.width, it.size.height) }
                     .graphicsLayer { apply(brandAt()?.word) }.testTag("loginWordmark"),
                     style = MaterialTheme.typography.displayMedium.copy(
@@ -760,7 +760,7 @@ private fun RecentServersMenu(
     // Not focusable: the Server field keeps focus and the keyboard while the menu is open.
     DropdownMenu(expanded, onDismiss, Modifier.width(width).testTag("recentServers"), offset = DpOffset(0.dp, 4.dp),
         properties = PopupProperties(focusable = false), shape = RoundedCornerShape(16.dp),
-        containerColor = Color(0xFF22252A), shadowElevation = 8.dp) {
+        containerColor = dev.coda.android.ui.theme.StormSurface, shadowElevation = 8.dp) {
         Text("RECENT SERVERS", Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 6.dp), style = kickerStyle(), color = Text3)
         val now = System.currentTimeMillis()
         recents.forEachIndexed { index, recent ->

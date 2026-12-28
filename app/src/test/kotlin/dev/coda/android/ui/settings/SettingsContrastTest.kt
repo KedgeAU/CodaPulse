@@ -14,7 +14,7 @@ class SettingsContrastTest {
     }
 
     @Test fun theDimmedSchemeReadsOnTheCard() {
-        for (page in listOf(Color.Black, Color(0xFF121417))) {
+        for (page in listOf(dev.coda.android.ui.theme.StormDeep, dev.coda.android.ui.theme.Base)) {
             val card = SettingsCardColor.compositeOver(page)
             val ratio = contrast(SettingsTextDim.compositeOver(card), card)
             assertTrue("scheme contrast $ratio on ${page}", ratio >= 4.5f)

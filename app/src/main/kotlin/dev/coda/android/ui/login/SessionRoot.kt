@@ -112,14 +112,14 @@ private fun ReloginSheet(repository: SessionRepository, session: Session, dismis
     }
     if (!dismissed) ModalBottomSheet(onDismissRequest = { setDismissed(true) },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), containerColor = Color(0xFF131518),
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), containerColor = dev.coda.android.ui.theme.StormDeep,
         scrimColor = Color.Black.copy(alpha = .56f), // Sheets
         dragHandle = { Box(Modifier.padding(top = 10.dp).size(32.dp, 4.dp).background(Color.White.copy(alpha = .3f), RoundedCornerShape(2.dp))) },
         modifier = Modifier.testTag("reloginSheet")) {
         // One frame first, so the field's focus listeners (ring, label colour) are collecting when focus arrives.
         LaunchedEffect(dismissed) { withFrameNanos { }; focus.requestFocus(); keyboard?.show() }
         Column(Modifier.fillMaxWidth()
-            .background(Brush.verticalGradient(0f to LoginAccent.surface, 1f to Color(0xFF131518), endY = with(LocalDensity.current) { 220.dp.toPx() }))
+            .background(Brush.verticalGradient(0f to LoginAccent.surface, 1f to dev.coda.android.ui.theme.StormDeep, endY = with(LocalDensity.current) { 220.dp.toPx() }))
             .imePadding().verticalScroll(rememberScrollState()).padding(top = 10.dp, bottom = 28.dp)) {
             Text("SIGN IN AGAIN", Modifier.padding(horizontal = 20.dp).testTag("reloginKicker"), style = kickerStyle(), color = LoginAccent.text)
             Text("Navidrome didn't accept your password", Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp).testTag("reloginTitle"),

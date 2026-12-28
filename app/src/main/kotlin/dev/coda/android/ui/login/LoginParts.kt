@@ -56,13 +56,13 @@ import dev.coda.android.ui.common.kickerStyle
 import dev.coda.android.ui.theme.LoginAccent
 
 // Sign-in look (mockup v3 lg1-login.html): see-through glass fields, cyan roles from LoginTheme, danger for errors.
-internal val Text1 = Color(0xFFF1F1EE)
-internal val Text2 = Text1.copy(alpha = .66f)
-internal val Text3 = Text1.copy(alpha = .44f)
-private val Danger = Color(0xFFE5675E)
-private val Online = Color(0xFF5BC27A)
-/** Caution (tokens.json color.caution, from the logo's gold): the no-encryption notice's icon and ring. */
-internal val Caution = Color(0xFFF2C46B)
+internal val Text1 = dev.coda.android.ui.theme.StormText1
+internal val Text2 = dev.coda.android.ui.theme.StormText2
+internal val Text3 = dev.coda.android.ui.theme.StormText3
+private val Danger = dev.coda.android.ui.theme.StormDanger
+private val Online = dev.coda.android.ui.theme.StormOnline
+/** Caution (Tokyo Storm orange): the no-encryption notice's icon and ring. */
+internal val Caution = dev.coda.android.ui.theme.StormCaution
 private val FieldShape = RoundedCornerShape(16.dp)
 
 /**
@@ -242,7 +242,7 @@ internal fun HttpNotice(host: String, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(14.dp)
     val body = "Your password is sent unencrypted, and others on this network could read it."
     Row(modifier.fillMaxWidth()
-        .background(Color(0xFFF4B640).copy(alpha = .08f), shape).border(1.dp, Color(0xFFF4B640).copy(alpha = .32f), shape)
+        .background(Caution.copy(alpha = .10f), shape).border(1.dp, Caution.copy(alpha = .36f), shape)
         .padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 10.dp)
         .testTag("httpNotice")
         .clearAndSetSemantics { contentDescription = "Not signed in yet. $host has no encryption. $body"; liveRegion = LiveRegionMode.Polite },

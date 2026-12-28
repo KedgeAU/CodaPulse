@@ -139,7 +139,7 @@ fun expandedStack(hasItem: Boolean) =
     (if (hasItem) 112.dp else 56.dp) + dev.coda.android.ui.common.navBarBottom()
 
 /** The dock surface wears the playing album's accent (One Voice: 0.12, the courtesy guard 0.05); also while paused. */
-internal fun dockTint(playback: AccentState, tint: Float = .12f) = srgbLerp(Color(0xFF15171A), playback.accent, tint)
+internal fun dockTint(playback: AccentState, tint: Float = .12f) = srgbLerp(dev.coda.android.ui.theme.StormDeep, playback.accent, tint * 0.6f)
 
 /** The dock's and the rail's capsule. */
 @Composable
@@ -152,11 +152,11 @@ internal fun Modifier.selectedWash(accent: AccentState, press: DockPress) = clip
 }
 
 /** An unselected tab's icon. */
-internal val TabIcon = Color(0xFFA0A09D)
+internal val TabIcon = dev.coda.android.ui.theme.StormText2
 
 /** The folded dock's tab chip is neutral (white 9 % circle, grey icon) so the progress line stays the only accent. */
-internal val FoldedChipFill = Color.White.copy(alpha = .09f)
-internal val FoldedChipIcon = Color(0xFFF1F1EE).copy(alpha = .66f)
+internal val FoldedChipFill = dev.coda.android.ui.theme.StormSurface
+internal val FoldedChipIcon = dev.coda.android.ui.theme.StormText2
 
 /** Pressing the chip lifts its neutral face (white +6 %), so the chip stays accent-free like the capsule brightening. */
 @Composable
@@ -231,7 +231,7 @@ fun BottomDock(tab: Int, select: (Int) -> Unit, state: DockState, hasItem: Boole
     val dock = dockTint(playback, tint)
     Column(modifier.fillMaxWidth().drawBehind {
         val height = 240.dp.toPx()
-        drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color(0xE008090A)), -height, size.height),
+        drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, dev.coda.android.ui.theme.StormDeep.copy(alpha = .88f)), -height, size.height),
             topLeft = Offset(0f, -height), size = androidx.compose.ui.geometry.Size(size.width, size.height + height))
     }.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))).padding(bottom = 4.dp)
         .testTag("dockB")) {

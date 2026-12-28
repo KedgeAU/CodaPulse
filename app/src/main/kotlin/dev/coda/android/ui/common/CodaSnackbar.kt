@@ -52,9 +52,9 @@ suspend fun SnackbarHostState.replaceNotice(message: String, action: NoticeActio
     return showNotice(message, action)
 }
 
-private val NightContainer = Color(0xFF22252A)
-private val NightText = Color(0xFFF1F1EE)
-private val NightBorder = Color.White.copy(alpha = .08f)
+private val NightContainer = dev.coda.android.ui.theme.StormSurface
+private val NightText = dev.coda.android.ui.theme.StormText1
+private val NightBorder = dev.coda.android.ui.theme.StormOutline.copy(alpha = .6f)
 private val NightShape = RoundedCornerShape(12.dp)
 
 /** The one snackbar host of the app: same placement and motion as Material's, with the Night snackbar inside. */

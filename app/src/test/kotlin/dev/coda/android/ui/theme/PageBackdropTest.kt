@@ -7,8 +7,8 @@ import org.junit.Test
 /** The sleeve fade targets exactly the page-dye colour the shared backdrop paints at its edge. */
 class PageBackdropTest {
     private val accent = Color(0xFF8B3D71)
-    private val page = srgbLerp(Color(0xFF08090A), accent, .40f)
-    private val state = AccentState(accent, Color.White, accent, page, Color.Black, Color.Black)
+    private val page = srgbLerp(Base, accent, .20f)
+    private val state = AccentState(accent, Color.White, accent, page, StormSurface, StormDeep)
     private fun assertClose(expected: Color, actual: Color) {
         assertEquals(expected.red, actual.red, .002f); assertEquals(expected.green, actual.green, .002f)
         assertEquals(expected.blue, actual.blue, .002f)

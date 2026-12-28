@@ -41,7 +41,7 @@ fun LicenceScreen(back: () -> Unit) {
             }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = sides.start + 16.dp, top = 16.dp, end = sides.end + 16.dp,
                 bottom = dev.coda.android.ui.shell.LocalDockPadding.current + 16.dp)) {
-                item { Text("Coda · Apache License 2.0", style = MaterialTheme.typography.titleMedium) }
+                item { Text("CodaPulse (based on Coda) · Apache License 2.0", style = MaterialTheme.typography.titleMedium) }
                 if (selected == null) {
                     item { TextButton(onClick = { selected = "ThirdPartyNotices.txt" }) { Text("Bundled libraries") } }
                     item { TextButton(onClick = { selected = "FFmpeg-LGPL-2.1.txt" }) { Text("FFmpeg · LGPL-2.1") } }

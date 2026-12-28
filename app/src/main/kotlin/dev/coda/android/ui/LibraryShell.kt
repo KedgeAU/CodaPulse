@@ -549,7 +549,7 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
             }
         }
     }) { mini, playerDock ->
-    Box(Modifier.fillMaxSize().background(Color(0xFF090B0D))) {
+    Box(Modifier.fillMaxSize().background(dev.coda.android.ui.theme.Base)) {
         Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f).then(if (rail != null) Modifier else dockState.modifier)) {
             // Home's calm backdrop (the playing album's faint cover and one corner light) sits behind every screen that

@@ -47,7 +47,7 @@ import dev.coda.android.ui.theme.Base
 import kotlin.math.roundToInt
 
 /** Spec §3.1 fixed colours used by the library screens. */
-internal val LibText1 = Color(0xFFF1F1EE)
+internal val LibText1 = dev.coda.android.ui.theme.StormText1
 internal val LibText2 = LibText1.copy(alpha = .66f)
 internal val LibText3 = LibText1.copy(alpha = .44f)
 internal val LibOutline = Color.White.copy(alpha = .09f)

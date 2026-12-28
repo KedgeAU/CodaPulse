@@ -35,12 +35,12 @@ import dev.coda.android.ui.common.decorative
 import dev.coda.android.ui.common.ratingRowSemantics
 import dev.coda.android.ui.album.PlayNextIcon
 
-internal val MenuText1 = Color(0xFFF1F1EE)
-internal val MenuText2 = Color(0xFFF1F1EE).copy(alpha = .66f)
-internal val MenuText3 = Color(0xFFF1F1EE).copy(alpha = .44f)
-internal val MenuDanger = Color(0xFFE5675E)
-private val SheetColor = Color(0xFF131518)
-private val Hairline = Color.White.copy(alpha = .06f)
+internal val MenuText1 = dev.coda.android.ui.theme.StormText1
+internal val MenuText2 = dev.coda.android.ui.theme.StormText2
+internal val MenuText3 = dev.coda.android.ui.theme.StormText3
+internal val MenuDanger = dev.coda.android.ui.theme.StormDanger
+private val SheetColor = dev.coda.android.ui.theme.StormDeep
+private val Hairline = dev.coda.android.ui.theme.StormOutline.copy(alpha = .45f)
 
 /** The accent roles a menu draws with (the page accent where it opens). */
 data class MenuColors(val fill: Color, val onFill: Color, val text: Color)

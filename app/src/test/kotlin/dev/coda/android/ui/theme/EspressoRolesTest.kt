@@ -7,17 +7,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class EspressoRolesTest {
-    /** Replaced Espresso with the no-artwork cyan roles of tokens.json. */
+    /** Tokyo Storm sign-in roles (brand #7aa2f7 + cyan fallback #7dcfff over Storm base). */
     @Test fun loginUsesTheNoArtworkCyanRoles() {
         val accent = LoginAccent
-        assertEquals(ArtworkColor.fallback.composeColor(), accent.accent)
-        assertEquals(Color(0xFF77C3CB), accent.text)
-        assertEquals(Color(0xFF2B7A82), accent.fill)
-        assertEquals(Color(0xFF16363A), accent.page)
-        assertEquals(Color(0xFF19272B), accent.surface)
+        assertEquals(StormBrand, accent.accent)
+        assertEquals(StormBrandFallback, accent.text)
+        assertEquals(StormBrand, accent.fill)
+        assertEquals(srgbLerp(Base, StormBrand, 0.16f), accent.page)
+        assertEquals(srgbLerp(StormDeep, StormBrand, 0.12f), accent.surface)
         assertTrue((accent.text.luminance() + .05f) / (accent.page.luminance() + .05f) >= 6.3f)
-        assertEquals(Color.White, accent.onFill)
-        assertTrue((accent.onFill.luminance() + .05f) / (accent.fill.luminance() + .05f) >= 4.9f)
+        assertEquals(StormDeep, accent.onFill)
+        assertTrue((accent.fill.luminance() + .05f) / (accent.onFill.luminance() + .05f) >= 4.9f)
     }
 
     @Test fun graphiteGetsNeutralSilverFillRatherThanGreyOnGrey() {
@@ -25,6 +25,6 @@ class EspressoRolesTest {
         assertTrue(accent.fill.luminance() > .6f)
         assertEquals(accent.fill.red, accent.fill.green, .001f)
         assertEquals(accent.fill.green, accent.fill.blue, .001f)
-        assertEquals(Color.Black.copy(alpha = .82f), accent.onFill)
+        assertEquals(StormDeep, accent.onFill)
     }
 }

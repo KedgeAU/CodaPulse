@@ -24,17 +24,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-/** "Settings: Grouped, About page" tokens (Dana's page), shared by Settings, About and the preview-only developer rows. */
-internal val SettingsText1 = Color(0xFFF1F1EE)
+/** Tokyo Storm tokens shared by Settings, About and the preview-only developer rows. */
+internal val SettingsText1 = dev.coda.android.ui.theme.StormText1
 private val Text1 = SettingsText1
-internal val SettingsText2 = Text1.copy(alpha = .66f)
-internal val SettingsText3 = Text1.copy(alpha = .44f)
+internal val SettingsText2 = dev.coda.android.ui.theme.StormText2
+internal val SettingsText3 = dev.coda.android.ui.theme.StormText3
 /** Dimmed text that still has to be read (the account's "http://"): at least 4.5:1 on the card. */
-internal val SettingsTextDim = Text1.copy(alpha = .54f)
-internal val SettingsDanger = Color(0xFFE5675E)
-internal val SettingsCardColor = Color(0xFF16191D).copy(alpha = .9f)
-private val LeadColor = Color(0xFF22252A)
-private val Hairline = Color.White.copy(alpha = .06f)
+internal val SettingsTextDim = dev.coda.android.ui.theme.StormText2.copy(alpha = .85f)
+internal val SettingsDanger = dev.coda.android.ui.theme.StormDanger
+internal val SettingsCardColor = dev.coda.android.ui.theme.StormSurface.copy(alpha = .92f)
+private val LeadColor = dev.coda.android.ui.theme.StormDeep
+private val Hairline = dev.coda.android.ui.theme.StormOutline.copy(alpha = .45f)
 
 /** The one heading style of the grouped Settings (a section label above a card). */
 @Composable

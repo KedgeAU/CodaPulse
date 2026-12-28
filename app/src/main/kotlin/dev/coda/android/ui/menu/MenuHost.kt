@@ -442,7 +442,7 @@ private fun AddToPlaylistSheet(songIds: List<String>, actions: MenuActions, colo
             else if (playlists == null) { failed = true; playlists = emptyList() }
         }
     }
-    ModalBottomSheet(onDismissRequest = { if (!busyNow.value) dismiss() }, sheetState = sheetState, containerColor = Color(0xFF131518), contentColor = MenuText1, modifier = Modifier.testTag("addToPlaylistSheet")) {
+    ModalBottomSheet(onDismissRequest = { if (!busyNow.value) dismiss() }, sheetState = sheetState, containerColor = dev.coda.android.ui.theme.StormDeep, contentColor = MenuText1, modifier = Modifier.testTag("addToPlaylistSheet")) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
             Text("Add to playlist", Modifier.padding(horizontal = 20.dp, vertical = 8.dp), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = !busy, onClick = newPlaylist).padding(horizontal = 20.dp)

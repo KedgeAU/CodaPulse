@@ -23,9 +23,9 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 // Spec 2.1 common states. surface2 / text2 / text3 from the spec's colour table.
-private val Surface2 = Color(0xFF1A1C20)
-private val Text2 = Color(0xFFA0A09D)
-private val Text3 = Color(0xFF707479)
+private val Surface2 = dev.coda.android.ui.theme.StormSurface
+private val Text2 = dev.coda.android.ui.theme.StormText2
+private val Text3 = dev.coda.android.ui.theme.StormText3
 
 /**
  * A state block's room: 60 % of the window's height (split screen included), taller where its content needs more, as in
