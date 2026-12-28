@@ -4,7 +4,7 @@
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSplashScreenBackground">#1A1B26</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">#292E42</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#12151E</item>
         <item name="android:windowBackground">#24283B</item>
         <item name="android:colorBackground">#24283B</item>
         <item name="android:windowActionModeOverlay">true</item>
