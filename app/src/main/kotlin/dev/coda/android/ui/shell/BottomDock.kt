@@ -53,8 +53,8 @@ internal fun Modifier.aboveDock(): Modifier {
     return padding(start = safe.start, end = safe.end, bottom = LocalDockPadding.current)
 }
 
-internal val labels = listOf("Home", "Albums", "Artists", "Playlists", "Search")
-internal val icons = listOf(Icons.Default.Home, Icons.Default.Album, Icons.Default.Person, Icons.Default.QueueMusic, Icons.Default.Search)
+internal val labels = listOf("Home", "Artists", "Playlists", "Search")
+internal val icons = listOf(Icons.Default.Home, Icons.Default.Person, Icons.Default.QueueMusic, Icons.Default.Search)
 private val dockMotion = tween<Float>(400, easing = CubicBezierEasing(.05f, .7f, .1f, 1f))
 
 /** Directional accumulation resets on reversal: tiny scroll jitter cannot fold the navigation. */
@@ -161,9 +161,10 @@ internal val FoldedChipIcon = dev.coda.android.ui.theme.StormText2
 /** Pressing the chip lifts its neutral face (white +6 %), so the chip stays accent-free like the capsule brightening. */
 @Composable
 private fun FoldedChipFace(tab: Int, press: DockPress) {
+    val activeTab = tab.coerceIn(0, icons.lastIndex)
     Surface(shape = RoundedCornerShape(20.dp), color = FoldedChipFill, modifier = Modifier.size(40.dp).testTag("dockChipFace")) {
         Box(Modifier.drawBehind { drawRect(Color.White.copy(alpha = .06f * press.glow.value)) }, contentAlignment = Alignment.Center) {
-            Icon(icons[tab], null, tint = FoldedChipIcon)
+            Icon(icons[activeTab], null, tint = FoldedChipIcon)
         }
     }
 }
@@ -224,6 +225,7 @@ internal fun Modifier.dockFeedback(press: DockPress, ring: State<Float>, color: 
 @Composable
 fun BottomDock(tab: Int, select: (Int) -> Unit, state: DockState, hasItem: Boolean,
     playback: AccentState, modifier: Modifier = Modifier, dockTint: Float = .12f, mini: @Composable () -> Unit) {
+    val activeTab = tab.coerceIn(0, labels.lastIndex)
     val fold by dockFold(state, hasItem)
     val queued by animateFloatAsState(if (hasItem) 1f else 0f,
         tween(if (hasItem) 400 else 300, easing = CubicBezierEasing(.05f, .7f, .1f, 1f)), label = "Dock queue")
@@ -243,15 +245,15 @@ fun BottomDock(tab: Int, select: (Int) -> Unit, state: DockState, hasItem: Boole
                     if (fold > 0f) Box(Modifier.width(48.dp * fold).height(56.dp).graphicsLayer { alpha = fold }
                         .clickable(chipPress.source, indication = null, onClickLabel = "Show navigation") { state.expand() }
                         .dockFeedback(chipPress, chipRing, FoldedChipIcon, disc = false).testTag("dockChip")
-                        .semantics { contentDescription = "${labels[tab]}. Show navigation" }, contentAlignment = Alignment.Center) {
-                        FoldedChipFace(tab, chipPress)
+                        .semantics { contentDescription = "${labels[activeTab]}. Show navigation" }, contentAlignment = Alignment.Center) {
+                        FoldedChipFace(activeTab, chipPress)
                     }
                     Box(Modifier.weight(1f).graphicsLayer { alpha = queued; translationY = (1f - queued) * -10.dp.toPx() }) { mini() }
                 }
                 Box(Modifier.height(FoldedRowHeight * (1f - fold)).clip(RoundedCornerShape(24.dp)).graphicsLayer {
                     alpha = (1f - fold * 2).coerceAtLeast(0f); translationY = fold * 14.dp.toPx()
                 }.hiddenWhen(fold > .5f)) {
-                    NavigationRow(tab, select, playback, state)
+                    NavigationRow(activeTab, select, playback, state)
                 }
             }
         }
@@ -266,14 +268,15 @@ private fun NavigationRow(tab: Int, select: (Int) -> Unit, accent: AccentState, 
     val largeFont = LocalDensity.current.fontScale > 1.3f
     BoxWithConstraints(Modifier.fillMaxWidth().height(52.dp).selectableGroup().onFocusChanged { state.focusChanged(it.hasFocus) }) {
         val inactive = if (maxWidth < 328.dp) 48.dp else 52.dp
+        val inactiveCount = labels.size - 1
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val labelWidth = with(LocalDensity.current) { measurer.measure(labels[tab], androidx.compose.ui.text.TextStyle(fontSize = 13.5.sp,
             fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)).size.width.toDp() }
         val desired = labelWidth + 53.dp
-        val showLabel = !largeFont && maxWidth >= desired + inactive * 4
+        val showLabel = !largeFont && maxWidth >= desired + inactive * inactiveCount
         val targetWidth = if (showLabel) desired else 48.dp
         val active by animateDpAsState(targetWidth, tween(300), label = "Pill width")
-        val gap = ((maxWidth - inactive * 4 - targetWidth) / 6).coerceAtLeast(0.dp)
+        val gap = ((maxWidth - inactive * inactiveCount - targetWidth) / (labels.size + 1)).coerceAtLeast(0.dp)
         val x by animateDpAsState(gap + (inactive + gap) * tab, tween(300, easing = CubicBezierEasing(.2f, 0f, 0f, 1f)), label = "Tab pill")
         val presses = List(labels.size) { index -> rememberDockPress { index == tab } }
         Box(Modifier.offset(x, 6.dp).width(active).height(40.dp).selectedWash(accent, presses[tab]))

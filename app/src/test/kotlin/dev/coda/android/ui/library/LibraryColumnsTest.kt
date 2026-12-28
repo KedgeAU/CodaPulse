@@ -14,7 +14,7 @@ class LibraryColumnsTest {
     }
 
     @Test fun artistColumnsPerShape() {
-        assertEquals(listOf(1, 2, 2, 3), WindowShape.entries.map { artistColumns(it, 1f) })
-        assertEquals(listOf(1, 1, 1, 2), WindowShape.entries.map { artistColumns(it, 1.5f) })
+        assertEquals(listOf(3, 4, 4, 5), WindowShape.entries.map { artistColumns(it, 1f) })
+        assertEquals(listOf(2, 3, 3, 4), WindowShape.entries.map { artistColumns(it, 1.5f) })
     }
 }

@@ -3,6 +3,8 @@ package dev.coda.android.ui
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import dev.coda.android.ui.common.NoticeAction
@@ -83,7 +85,8 @@ internal sealed interface ShellScreen {
     val key: String
     /** Pages without a backdrop of their own sit on Home's calm backdrop. */
     val calm: Boolean get() = this !is AlbumPage && this !is ArtistPage
-    data class Root(override val tab: Int) : ShellScreen { override val key get() = "$tab-root" }
+    data object Root : ShellScreen { override val tab: Int = 0; override val key get() = "root" }
+    data class AlbumsPage(override val tab: Int) : ShellScreen { override val key get() = "$tab-albums" }
     data class Settings(override val tab: Int) : ShellScreen { override val key get() = "$tab-settings" }
     data class PlaylistPage(override val tab: Int, val id: String) : ShellScreen { override val key get() = "$tab-playlist-$id" }
     data class AlbumPage(override val tab: Int, val id: String) : ShellScreen { override val key get() = "$tab-album-$id" }
@@ -260,19 +263,43 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
     var preparing by remember { mutableStateOf(false) }
     var preparationFailed by remember { mutableStateOf(false) }
     var tab by navClock.stamp(rememberSaveable { mutableStateOf(0) })
+    var albumsListOpen by navClock.stamp(rememberSaveable { mutableStateOf(false) })
+    val pagerState = rememberPagerState(initialPage = tab.coerceIn(0, 3)) { 4 }
+    var programmaticTab by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(Unit) { if (tab !in 0..3) tab = 0 }
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.currentPage to (programmaticTab == null) }.collect { (page, idle) ->
+            if (idle && tab != page) tab = page
+        }
+    }
     val albumSort = AlbumSort.saved(albumSortName)
     val playlistSort = PlaylistSort.valueOf(playlistSortName ?: PlaylistSort.NAME.name)
     // Favourites is a list of its own, shared with the album menu; every other sort pages through the library.
     val albumsState = if (albumSort == AlbumSort.FAVOURITES) remember(favouritesState) { favouritesState.collection() } else pagedAlbums
     fun loadAlbums(refresh: Boolean) = if (albumSort == AlbumSort.FAVOURITES) favourites.load(refresh)
         else albums.albums(albumSort.type, albumSort.sections, refresh)
-    LaunchedEffect(session.token, tab, albumSort, albumSortName != null) {
-        // A revisit or sort change reuses the loaded library within the freshness window; leaving the tab or its paged sorts stops paging.
-        if (tab != 1 || albumSort == AlbumSort.FAVOURITES) albums.pause()
-        if (tab == 1 && albumSortName != null) loadAlbums(refresh = false)
-        if (tab == 3) playlists.playlists()
+    LaunchedEffect(session.token, tab, albumsListOpen, albumSort, albumSortName != null) {
+        // A revisit or sort change reuses the loaded library within the freshness window; leaving the albums list or its paged sorts stops paging.
+        if (!albumsListOpen || albumSort == AlbumSort.FAVOURITES) albums.pause()
+        if (albumsListOpen && albumSortName != null) loadAlbums(refresh = false)
+        if (tab == 2) playlists.playlists()
     }
     var settingsOpen by navClock.stamp(rememberSaveable { mutableStateOf(false) })
+    fun navigateToTab(target: Int, animate: Boolean = true) {
+        val clamped = target.coerceIn(0, 3)
+        val wasDetail = albumId != null || artistId != null || playlistId != null || settingsOpen || albumsListOpen
+        tab = clamped
+        albumId = null; artistId = null; playlistId = null; settingsOpen = false; albumsListOpen = false
+        programmaticTab = clamped
+        scope.launch {
+            try {
+                if (wasDetail || !animate) pagerState.scrollToPage(clamped)
+                else pagerState.animateScrollToPage(clamped)
+            } finally {
+                if (programmaticTab == clamped) programmaticTab = null
+            }
+        }
+    }
     /** The removal snackbar's Details opens Music storage. */
     var storageRequested by remember { mutableStateOf(false) }
     LaunchedEffect(openMusicStorage) { if (openMusicStorage) { storageRequested = true; settingsOpen = true; musicStorageOpened() } }
@@ -347,15 +374,16 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
         if (!keepArtist) artistId = null
     }
     /** Opens an artist or a playlist page over whatever shows, Settings included (from Now Playing, the queue or a menu). */
-    fun openArtist(id: String) { artistId = id; albumId = null; playlistId = null; settingsOpen = false }
-    fun openPlaylist(id: String) { playlistId = id; albumId = null; artistId = null; settingsOpen = false }
+    fun openArtist(id: String) { artistId = id; albumId = null; playlistId = null; settingsOpen = false; albumsListOpen = false }
+    fun openPlaylist(id: String) { playlistId = id; albumId = null; artistId = null; settingsOpen = false; albumsListOpen = false }
     // Back on a non-Home tab's root goes to Home; only Back on Home leaves the app. The handler is enabled only
     // on a tab root (no page and no settings open), so it never depends on being declared before the page handlers below: the
     // last enabled handler wins, and a handler added later (or always composed) cannot be shadowed by this one. Search, queue,
     // licences and Now Playing register their own handlers in their screens. Pf7DeviceTest walks every state.
-    BackHandler(tab != 0 && albumId == null && artistId == null && playlistId == null && !settingsOpen) {
-        tab = 0
+    BackHandler(tab != 0 && albumId == null && artistId == null && playlistId == null && !settingsOpen && !albumsListOpen) {
+        navigateToTab(0)
     }
+    BackHandler(albumsListOpen && albumId == null && artistId == null && playlistId == null && !settingsOpen) { albumsListOpen = false }
     BackHandler(playlistId != null) { playlistId = null }
     BackHandler(settingsOpen) { settingsOpen = false }
     BackHandler(artistId != null && albumId == null) { artistId = null }
@@ -536,7 +564,7 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
         dev.coda.android.ui.offline.LocalPhoneNotice provides phoneNotice) {
     PlayerLayer(controller, revision, fetcher, playbackAccent, dockTint, rail, playerOpen, playerSnackbar, dockLayer = { mini, playerDock ->
         Box(Modifier.fillMaxSize()) {
-            val select: (Int) -> Unit = { index -> tab = index; albumId = null; artistId = null; playlistId = null; settingsOpen = false }
+            val select: (Int) -> Unit = { index -> navigateToTab(index) }
             // P3 (slice a): when the dock folds the line follows it down (no gap above the folded dock). Read inside the dock
             // layer, so a fold recomposes only this layer, never the shell.
             val dockFold = dev.coda.android.ui.shell.dockFold(dockState, controller?.currentMediaItem != null)
@@ -569,7 +597,8 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
                 playlistId != null -> ShellScreen.PlaylistPage(tab, playlistId!!)
                 albumId != null -> ShellScreen.AlbumPage(tab, albumId!!)
                 artistId != null -> ShellScreen.ArtistPage(tab, artistId!!)
-                else -> ShellScreen.Root(tab)
+                albumsListOpen -> ShellScreen.AlbumsPage(tab)
+                else -> ShellScreen.Root
             }
             // The "Not on this phone" notice belongs to the page it was tapped on.
             LaunchedEffect(screen.key) {
@@ -708,8 +737,7 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
                     }
                 }
             }
-            is ShellScreen.Root -> when (page.tab) {
-            1 -> {
+            is ShellScreen.AlbumsPage -> {
                 // The library tabs sit on Home's calm backdrop (the shared layer above, fixed behind the list).
                 val reload = { loadAlbums(refresh = true) }
                 // Offline, the albums on the phone in the chosen sort; back online, they stay until the live list is in
@@ -730,19 +758,15 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
                     }
                 }
             }
-            3 -> {
-                // Until the saved sort is read the tab shows only the backdrop, so a saved sort never flashes the default one.
-                // Offline, the kept playlists only.
-                val fromPhone = dev.coda.android.ui.offline.rememberFromPhone(phoneMode, playlistsState.answers, { playlistsState.loading }, playlists::playlists)
-                if (playlistSortName != null) dev.coda.android.ui.offline.PhoneOrLive(fromPhone, phoneLibrary.playlists, playlistsState, phoneLibrary.onPhone,
-                    playlistsState.loading, playlistsState.failed) { shown ->
-                    Refreshable(shown.loading, playlists::playlists) {
-                        PlaylistsTab(shown, playlistSort, fetcher, accent, dev.coda.android.ui.library.TabBackdrop(calmLayer),
-                            playlists::playlists, { playlistId = it }, ::selectPlaylistSort)
-                    }
-                }
-            }
-            2 -> {
+            is ShellScreen.Root -> HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = 1,
+                key = { it },
+            ) { pageIndex ->
+            savedScreens.SaveableStateProvider("tab-$pageIndex") {
+            when (pageIndex) {
+            1 -> {
                 // Offline, the album artists of the music on the phone.
                 val fromPhone = dev.coda.android.ui.offline.rememberFromPhone(phoneMode, artistsState.answers, { artistsState.loading }, artists::artists)
                 dev.coda.android.ui.offline.PhoneOrLive(fromPhone, phoneLibrary.artists, artistsState, phoneLibrary.onPhone,
@@ -755,7 +779,19 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
                     }
                 }
             }
-            4 -> {
+            2 -> {
+                // Until the saved sort is read the tab shows only the backdrop, so a saved sort never flashes the default one.
+                // Offline, the kept playlists only.
+                val fromPhone = dev.coda.android.ui.offline.rememberFromPhone(phoneMode, playlistsState.answers, { playlistsState.loading }, playlists::playlists)
+                if (playlistSortName != null) dev.coda.android.ui.offline.PhoneOrLive(fromPhone, phoneLibrary.playlists, playlistsState, phoneLibrary.onPhone,
+                    playlistsState.loading, playlistsState.failed) { shown ->
+                    Refreshable(shown.loading, playlists::playlists) {
+                        PlaylistsTab(shown, playlistSort, fetcher, accent, dev.coda.android.ui.library.TabBackdrop(calmLayer),
+                            playlists::playlists, { playlistId = it }, ::selectPlaylistSort)
+                    }
+                }
+            }
+            3 -> {
                 // Offline, Search reads the catalogue's FTS index, only what's on the phone; the model keeps the query
                 // (no request) for the way back, which asks the server for it and cross-fades when the answer is in.
                 val fromPhone = dev.coda.android.ui.offline.rememberFromPhone(phoneMode, searchState.answers, { searchState.loading }, { search.search(searchState.query) })
@@ -817,9 +853,11 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
                     undoDismissHandoff = { identity -> controller?.sendCustomCommand(androidx.media3.session.SessionCommand(dev.coda.android.playback.HANDOFF_UNDO_DISMISS, android.os.Bundle.EMPTY), android.os.Bundle().apply { putString("identity", identity) }) },
                     handoffKeepsMine = handoffKeepsMine,
                     openSettings = { settingsOpen = true }, openPlaylist = { playlistId = it.id },
-                    openList = { list -> if (list == HomeList.PLAYLISTS) { tab = 3 } else if (list.type != null) { selectAlbumSort(AlbumSort.from(list.type)); tab = 1 } }) { openAlbum(it.id, it.artworkId, coverKnown = true) }
+                    openList = { list -> if (list == HomeList.PLAYLISTS) navigateToTab(2) else if (list.type != null) { selectAlbumSort(AlbumSort.from(list.type)); albumsListOpen = true } }) { openAlbum(it.id, it.artworkId, coverKnown = true) }
                 }
                 }
+            }
+            }
             }
             }
             }

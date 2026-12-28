@@ -32,12 +32,12 @@ import dev.coda.android.ui.theme.AccentState
 import kotlin.math.roundToInt
 
 private val RailWidth = 64.dp
-/** The tabs: 4 and five of 48. */
-private val RailTabs = 244.dp
+/** The tabs: 4 and four of 48. */
+private val RailTabs = 196.dp
 /** With the hairline (8), the cover (44), its gap and progress line (8 in the 52 target), play/pause (48) and 4 at the foot. */
-private val RailFull = 356.dp
+private val RailFull = 308.dp
 /** Without play/pause. */
-private val RailNoPause = 304.dp
+private val RailNoPause = 256.dp
 
 /**
  * The rail of a phone in landscape (BP-U-82), in dp from the window's top and start edges: a capsule 8 dp after the system's
@@ -53,7 +53,7 @@ internal data class RailGeometry(val statusTop: Dp, val safeBottom: Dp, val star
      * while Now Playing is open move or clip the measured one.
      */
     fun cover(windowWidth: Dp, rtl: Boolean, density: Density): Rect = with(density) {
-        val tabs = 4.dp.roundToPx() + 5 * 48.dp.roundToPx()
+        val tabs = 4.dp.roundToPx() + labels.size * 48.dp.roundToPx()
         val capsuleHeight = tabs + (height - RailTabs).roundToPx()
         val top = statusTop.roundToPx() + ((safeBottom.roundToPx() - statusTop.roundToPx() - capsuleHeight) / 2f).roundToInt()
         // The hairline (4 above, 1, 3 below), then the touch target with the cover at its top.
@@ -97,6 +97,7 @@ internal fun Modifier.railSlide(rail: RailGeometry, rtl: Boolean, progress: () -
 @Composable
 internal fun SideRail(geometry: RailGeometry, tab: Int, select: (Int) -> Unit, hasItem: Boolean, playback: AccentState,
     modifier: Modifier = Modifier, tintAmount: Float = .12f, player: @Composable () -> Unit) {
+    val activeTab = tab.coerceIn(0, labels.lastIndex)
     val queued by animateFloatAsState(if (hasItem) 1f else 0f,
         tween(if (hasItem) 400 else 300, easing = CubicBezierEasing(.05f, .7f, .1f, 1f)), label = "Rail queue")
     val tint by animateFloatAsState(tintAmount, tween(450), label = "Rail courtesy")
@@ -107,13 +108,13 @@ internal fun SideRail(geometry: RailGeometry, tab: Int, select: (Int) -> Unit, h
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Column(Modifier.padding(top = 4.dp).selectableGroup()) {
                     labels.forEachIndexed { index, label ->
-                        val press = rememberDockPress { index == tab }
+                        val press = rememberDockPress { index == activeTab }
                         Box(Modifier.size(RailWidth, 48.dp)
-                            .selectable(index == tab, press.source, indication = null, role = Role.Tab, onClick = { select(index) })
+                            .selectable(index == activeTab, press.source, indication = null, role = Role.Tab, onClick = { select(index) })
                             .dockFeedback(press, focusRing(press), playback.text, disc = true, width = 52.dp)
                             .semantics { contentDescription = label }.testTag("navLabel-$index"), contentAlignment = Alignment.Center) {
-                            if (index == tab) Box(Modifier.size(52.dp, 40.dp).selectedWash(playback, press))
-                            Icon(icons[index], null, Modifier.size(24.dp), tint = if (index == tab) playback.text else TabIcon)
+                            if (index == activeTab) Box(Modifier.size(52.dp, 40.dp).selectedWash(playback, press))
+                            Icon(icons[index], null, Modifier.size(24.dp), tint = if (index == activeTab) playback.text else TabIcon)
                         }
                     }
                 }

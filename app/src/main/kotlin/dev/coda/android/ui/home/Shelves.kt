@@ -20,7 +20,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
@@ -130,11 +135,21 @@ private fun <T> Shelf(list: HomeList, items: List<T>, actions: ShelfActions, pag
         val pages = paging(layout)
         val shown = items.take(count(pages, items.size))
         val pager = rememberShelfPager(pages, shown.size)
+        // Keep horizontal drags on a multi-page shelf from spilling into the outer tab pager.
+        val isolateHorizontal = remember(pager) {
+            object : NestedScrollConnection {
+                override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+                    if (pager.pageCount > 1) Offset(available.x, 0f) else Offset.Zero
+                override suspend fun onPostFling(consumed: Velocity, available: Velocity): Velocity =
+                    if (pager.pageCount > 1) Velocity(available.x, 0f) else Velocity.Zero
+            }
+        }
         Column {
             ShelfHeading(list, pager, actions)
             // The pager runs to the screen's edges, so a turning page isn't cut off at the margin. A shorter last
             // page must not change the height: Playlists' pages are all measured, Favourites fills up its rows ([CoverRows]).
-            HorizontalPager(pager, contentPadding = PaddingValues(start = actions.sides.start - inset, end = actions.sides.end - inset),
+            HorizontalPager(pager, modifier = Modifier.nestedScroll(isolateHorizontal),
+                contentPadding = PaddingValues(start = actions.sides.start - inset, end = actions.sides.end - inset),
                 pageSpacing = maxOf(actions.sides.start, actions.sides.end),
                 verticalAlignment = Alignment.Top, beyondViewportPageCount = if (inset > 0.dp) ShelfPaging.MAX_PAGES else 0) { index ->
                 // While the page count shrinks the pager may still draw the page that has gone.
