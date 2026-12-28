@@ -89,7 +89,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Cold sign-in (mockup v3): bar-C logo, "Coda" wordmark and tagline over Home's corner glow in cyan; the form is
+ * Cold sign-in: CodaPulse logo, "CodaPulse" wordmark and tagline over Home's corner glow in cyan; the form is
  * anchored to the bottom with a flexible gap above Server, so inline errors grow upward and Sign in never moves.
  *
  * The keyboard's own inset animation is the clock. The rest frame is laid out once; each frame only
@@ -424,7 +424,7 @@ fun LoginScreen(repository: SessionRepository) {
                 }
             }) {
                 Spacer(Modifier.height(with(density) { topInset.toDp() } + topGap))
-                BarCLogo(logoHeight(screenHeight), Modifier.align(Alignment.CenterHorizontally)
+                CodaPulseLogo(logoHeight(screenHeight), Modifier.align(Alignment.CenterHorizontally)
                     .onPlaced { geo.logo(it.positionInParent(), it.size.width, it.size.height) }
                     .graphicsLayer { apply(brandAt()?.logo) })
                 Spacer(Modifier.height(30.dp))
@@ -654,15 +654,15 @@ internal fun logoHeight(screenHeight: Dp): Dp =
     if (screenHeight >= 760.dp) 184.dp else (184.dp - (760.dp - screenHeight)).coerceIn(96.dp, 184.dp)
 
 /**
- * The app icon's bar-C with its own gradient (no tint), plus a soft drop shadow. The shadow is a pre-rendered bitmap
- *: a live blur (RenderEffect) inside the lockup's scaled layer rendered as an opaque square on a test emulator,
- * and a scaled layer should only scale pixels. It appears once rendered (off the main thread).
+ * The CodaPulse eighth-note + pulse mark with its own gradient (no tint), plus a soft drop shadow. The shadow is a
+ * pre-rendered bitmap: a live blur (RenderEffect) inside the lockup's scaled layer rendered as an opaque square on a
+ * test emulator, and a scaled layer should only scale pixels. It appears once rendered (off the main thread).
  */
 @Composable
-private fun BarCLogo(height: Dp, modifier: Modifier = Modifier) {
-    // ic_coda is the 108-unit launcher foreground; the glyph spans 40.8 x 52.4 units, centred 0.5 units below the middle.
-    val full = height * (108f / 52.4f)
-    val shift = -full * (0.5f / 108f)
+private fun CodaPulseLogo(height: Dp, modifier: Modifier = Modifier) {
+    // ic_coda is the 108-unit brand mark; the glyph spans ~64.8 x 48.9 units, centred 1.65 units above the middle.
+    val full = height * (108f / 48.9f)
+    val shift = full * (1.65f / 108f)
     val context = LocalContext.current
     val density = LocalDensity.current
     val fullPx = with(density) { full.roundToPx() }
@@ -671,14 +671,12 @@ private fun BarCLogo(height: Dp, modifier: Modifier = Modifier) {
     val shadow by produceState<ImageBitmap?>(null, fullPx, sigmaPx) {
         value = withContext(Dispatchers.Default) { renderLogoShadow(context, fullPx, sigmaPx) }
     }
-    // Rasterised by the platform instead of drawn by painterResource: Compose's vector painter left two 1 px lines
-    // (gold, grey) at the glyph image's bottom edge, 88 px under the logo in the 640 dp rest lockup (same pixels on two
-    // emulators with different GPUs; Lg3SizesDeviceTest checks the gap). The same drawable, at the same size and place.
-    // Off the main thread like the shadow (a ~5 MiB bitmap at 3x density); a cancelled producer drops its bitmap.
+    // Rasterised by the platform instead of drawn by painterResource to avoid Compose vector painter edge artefacts.
+    // Off the main thread like the shadow; a cancelled producer drops its bitmap.
     val glyph by produceState<ImageBitmap?>(null, fullPx) {
         value = rasteriseOffMain { renderLogoGlyph(context, fullPx) }
     }
-    Box(modifier.size(height * (40.8f / 52.4f), height).testTag("loginLogo")) {
+    Box(modifier.size(height * (64.8f / 48.9f), height).testTag("loginLogo")) {
         shadow?.let {
             Image(it, null, Modifier.align(Alignment.Center).wrapContentSize(unbounded = true).requiredSize(full)
                 .offset(y = shift + 10.dp), contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.Low)
@@ -697,7 +695,7 @@ private fun BarCLogo(height: Dp, modifier: Modifier = Modifier) {
 internal suspend fun <T : Any> rasteriseOffMain(dispatcher: CoroutineDispatcher = Dispatchers.Default, draw: suspend () -> T?): T? =
     withContext(dispatcher) { draw() }
 
-/** The bar-C at [fullPx] (the launcher foreground, gradient and all), rasterised by the platform's vector drawable. */
+/** The CodaPulse mark at [fullPx] (gradient and all), rasterised by the platform's vector drawable. */
 private suspend fun renderLogoGlyph(context: android.content.Context, fullPx: Int): ImageBitmap? {
     val drawable = context.getDrawable(R.drawable.ic_coda)?.mutate() ?: return null
     currentCoroutineContext().ensureActive()
@@ -711,7 +709,7 @@ private suspend fun renderLogoGlyph(context: android.content.Context, fullPx: In
 /** Shadow resolution relative to the drawn size; the blur hides the upscaling. */
 private const val ShadowDownscale = 4
 
-/** The bar-C in black at 40 % alpha, blurred to [sigmaPx] (three box passes of radius r give sigma ≈ r + 0.5), at 1/[ShadowDownscale] size. */
+/** The CodaPulse mark in black at 40 % alpha, blurred to [sigmaPx] (three box passes of radius r give sigma ≈ r + 0.5), at 1/[ShadowDownscale] size. */
 private fun renderLogoShadow(context: android.content.Context, fullPx: Int, sigmaPx: Float): ImageBitmap? {
     val size = (fullPx / ShadowDownscale).coerceAtLeast(8)
     val drawable = context.getDrawable(R.drawable.ic_coda)?.mutate() ?: return null

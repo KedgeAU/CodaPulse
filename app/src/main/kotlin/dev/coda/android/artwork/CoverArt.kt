@@ -2,7 +2,11 @@ package dev.coda.android.artwork
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import android.content.Context
 import android.graphics.BitmapFactory
@@ -269,66 +273,67 @@ fun CoverImage(fetcher: CoverArtFetcher, id: String?, modifier: Modifier = Modif
     }
 }
 
-/** Static loading tile, or the macOS espresso/ink barred monogram (CodaPlaceholderCover.svg). */
+/** Static loading tile, or the Tokyo Storm CodaPulse eighth-note + pulse waveform placeholder. */
 @Composable
 internal fun CoverPlaceholder(missing: Boolean) {
-    if (!missing) { Box(Modifier.fillMaxSize().background(Color(0xFF1A1C20))); return }
+    if (!missing) { Box(Modifier.fillMaxSize().background(Color(0xFF1A1B26))); return }
     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) { drawCodaPlaceholder() }
 }
 
-/** The barred monogram on its espresso ground, in a 1024 box scaled to the draw size (shared by [CoverPlaceholder] and [placeholderCover]). */
+/**
+ * The CodaPulse eighth-note + horizontal pulse waveform mark on a Tokyo Storm `#292E42` ground, scaled from its
+ * 24-unit coordinate space to the draw size (shared by [CoverPlaceholder] and [placeholderCover]).
+ */
 internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawCodaPlaceholder() {
-    drawRect(Color(0xFF211F1C))
-    val ink = androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFF6B5638), Color(0xFF4B3E2E)), Offset(527.62f, 512f), 250f)
-    withTransform({ scale(size.width / 1024f, size.height / 1024f, Offset.Zero) }) {
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(327.625f, 405.85f), Size(28.89f, 218.30f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(370.105f, 334.93f), Size(28.89f, 360.14f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(412.585f, 296.75f), Size(28.89f, 184.04f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(412.585f, 549.21f), Size(28.89f, 184.04f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(455.075f, 275.13f), Size(28.89f, 150.92f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(455.075f, 603.95f), Size(28.89f, 150.92f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(497.555f, 265.72f), Size(28.89f, 144.19f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(497.555f, 620.09f), Size(28.89f, 144.19f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(540.035f, 267.13f), Size(28.89f, 145.07f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(540.035f, 617.80f), Size(28.89f, 145.07f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(582.525f, 279.55f), Size(28.89f, 154.95f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(582.525f, 595.50f), Size(28.89f, 154.95f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(625.005f, 304.93f), Size(28.89f, 141.32f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(625.005f, 583.75f), Size(28.89f, 141.32f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(667.485f, 349.12f), Size(28.89f, 97.13f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFFFFE9C8).copy(alpha = .09f), Offset(667.485f, 583.75f), Size(28.89f, 97.13f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(327.625f, 402.85f), Size(28.89f, 218.30f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(370.105f, 331.93f), Size(28.89f, 360.14f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(412.585f, 293.75f), Size(28.89f, 184.04f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(412.585f, 546.21f), Size(28.89f, 184.04f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(455.075f, 272.13f), Size(28.89f, 150.92f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(455.075f, 600.95f), Size(28.89f, 150.92f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(497.555f, 262.72f), Size(28.89f, 144.19f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(497.555f, 617.09f), Size(28.89f, 144.19f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(540.035f, 264.13f), Size(28.89f, 145.07f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(540.035f, 614.80f), Size(28.89f, 145.07f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(582.525f, 276.55f), Size(28.89f, 154.95f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(582.525f, 592.50f), Size(28.89f, 154.95f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(625.005f, 301.93f), Size(28.89f, 141.32f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(625.005f, 580.75f), Size(28.89f, 141.32f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(667.485f, 346.12f), Size(28.89f, 97.13f), CornerRadius(14.445f))
-        drawRoundRect(Color(0xFF0B0A09).copy(alpha = .55f), Offset(667.485f, 580.75f), Size(28.89f, 97.13f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(327.625f, 406.85f), Size(28.89f, 214.30f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(370.105f, 335.93f), Size(28.89f, 356.14f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(412.585f, 297.75f), Size(28.89f, 180.04f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(412.585f, 550.21f), Size(28.89f, 180.04f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(455.075f, 276.13f), Size(28.89f, 146.92f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(455.075f, 604.95f), Size(28.89f, 146.92f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(497.555f, 266.72f), Size(28.89f, 140.19f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(497.555f, 621.09f), Size(28.89f, 140.19f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(540.035f, 268.13f), Size(28.89f, 141.07f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(540.035f, 618.80f), Size(28.89f, 141.07f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(582.525f, 280.55f), Size(28.89f, 150.95f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(582.525f, 596.50f), Size(28.89f, 150.95f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(625.005f, 305.93f), Size(28.89f, 137.32f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(625.005f, 584.75f), Size(28.89f, 137.32f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(667.485f, 350.12f), Size(28.89f, 93.13f), CornerRadius(14.445f))
-        drawRoundRect(ink, Offset(667.485f, 584.75f), Size(28.89f, 93.13f), CornerRadius(14.445f))
+    drawRect(Color(0xFF292E42))
+    val markSize = minOf(size.width, size.height) * 0.56f
+    val scaleFactor = markSize / 24f
+    val dx = (size.width - markSize) / 2f
+    val dy = (size.height - markSize) / 2f
+    val accent = Brush.linearGradient(
+        colors = listOf(Color(0xFF7DCFFF), Color(0xFF7AA2F7)),
+        start = Offset(2f, 4f),
+        end = Offset(22f, 20f),
+    )
+    withTransform({
+        translate(dx, dy)
+        scale(scaleFactor, scaleFactor, Offset.Zero)
+    }) {
+        val pulseStroke = Stroke(width = 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val noteStroke = Stroke(width = 1.75f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val leftPulse = Path().apply {
+            moveTo(2.0f, 12.0f)
+            lineTo(3.8f, 12.0f)
+            lineTo(5.2f, 8.0f)
+            lineTo(6.6f, 15.2f)
+            lineTo(7.8f, 10.6f)
+            lineTo(8.6f, 12.0f)
+            lineTo(9.6f, 12.0f)
+        }
+        drawPath(leftPulse, brush = accent, style = pulseStroke)
+        val rightPulse = Path().apply {
+            moveTo(14.4f, 12.0f)
+            lineTo(15.8f, 12.0f)
+            lineTo(17.2f, 8.0f)
+            lineTo(18.6f, 15.2f)
+            lineTo(19.8f, 10.6f)
+            lineTo(20.6f, 12.0f)
+            lineTo(22.0f, 12.0f)
+        }
+        drawPath(rightPulse, brush = accent, style = pulseStroke)
+        val stemAndFlag = Path().apply {
+            moveTo(12.0f, 16.8f)
+            lineTo(12.0f, 4.2f)
+            cubicTo(13.8f, 4.9f, 15.6f, 6.4f, 15.3f, 9.2f)
+        }
+        drawPath(stemAndFlag, brush = accent, style = noteStroke)
+        withTransform({ rotate(-22f, pivot = Offset(10.0f, 17.6f)) }) {
+            drawOval(
+                brush = accent,
+                topLeft = Offset(10.0f - 2.6f, 17.6f - 1.9f),
+                size = Size(5.2f, 3.8f),
+            )
+        }
     }
 }
 
