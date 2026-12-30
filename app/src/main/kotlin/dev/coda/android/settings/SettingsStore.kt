@@ -25,11 +25,37 @@ class SettingsStore internal constructor(private val store: DataStore<Preference
     private var completeOnlyTouched = false
     val completeAlbumsOnly: StateFlow<Boolean> = completeOnly.asStateFlow()
 
+    private val syncUrl = MutableStateFlow("")
+    private var syncUrlTouched = false
+    val sessionSyncUrl: StateFlow<String> = syncUrl.asStateFlow()
+
+    private val deviceName = MutableStateFlow(defaultDeviceName())
+    private var deviceNameTouched = false
+    val sessionDeviceName: StateFlow<String> = deviceName.asStateFlow()
+
+    private val deviceId = MutableStateFlow("")
+    val sessionDeviceId: StateFlow<String> = deviceId.asStateFlow()
+
+    private val syncToken = MutableStateFlow("")
+    private var syncTokenTouched = false
+    val sessionToken: StateFlow<String> = syncToken.asStateFlow()
+
     init {
         scope.launch {
             val saved = store.readOrDefaults()
             if (!touched) replayGain.value = saved[SettingsKeys.REPLAY_GAIN] ?: false
             if (!completeOnlyTouched) completeOnly.value = saved[SettingsKeys.COMPLETE_ALBUMS_ONLY] ?: false
+            if (!syncUrlTouched) syncUrl.value = saved[SettingsKeys.SESSION_SYNC_URL].orEmpty()
+            if (!deviceNameTouched) deviceName.value = saved[SettingsKeys.SESSION_DEVICE_NAME]?.takeIf { it.isNotBlank() } ?: defaultDeviceName()
+            if (!syncTokenTouched) syncToken.value = saved[SettingsKeys.SESSION_TOKEN].orEmpty()
+            val storedId = saved[SettingsKeys.SESSION_DEVICE_ID]?.takeIf { it.isNotBlank() }
+            if (storedId != null) {
+                deviceId.value = storedId
+            } else {
+                val generated = "android-${java.util.UUID.randomUUID().toString().take(8)}"
+                deviceId.value = generated
+                store.save { it[SettingsKeys.SESSION_DEVICE_ID] = generated }
+            }
         }
     }
 
@@ -45,4 +71,26 @@ class SettingsStore internal constructor(private val store: DataStore<Preference
         completeOnly.value = enabled
         scope.launch { store.save { it[SettingsKeys.COMPLETE_ALBUMS_ONLY] = completeOnly.value } }
     }
+
+    fun setSessionSync(url: String, name: String, token: String) {
+        syncUrlTouched = true
+        deviceNameTouched = true
+        syncTokenTouched = true
+        val cleanedUrl = url.trim().trimEnd('/')
+        val cleanedName = name.trim().ifEmpty { defaultDeviceName() }
+        val cleanedToken = token.trim()
+        syncUrl.value = cleanedUrl
+        deviceName.value = cleanedName
+        syncToken.value = cleanedToken
+        scope.launch {
+            store.save {
+                it[SettingsKeys.SESSION_SYNC_URL] = cleanedUrl
+                it[SettingsKeys.SESSION_DEVICE_NAME] = cleanedName
+                it[SettingsKeys.SESSION_TOKEN] = cleanedToken
+            }
+        }
+    }
+
+    private fun defaultDeviceName(): String =
+        android.os.Build.MODEL?.takeIf { it.isNotBlank() } ?: "Android"
 }

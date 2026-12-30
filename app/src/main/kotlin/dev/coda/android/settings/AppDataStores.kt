@@ -39,6 +39,10 @@ internal object SettingsKeys {
     val ALBUMS_DENSE = booleanPreferencesKey("albumsDense")
     val PLAYLIST_SORT = stringPreferencesKey("playlistSort")
     val DOWNLOAD_NOTIFICATIONS_ASKED = booleanPreferencesKey("downloadNotificationsAsked")
+    val SESSION_SYNC_URL = stringPreferencesKey("sessionSyncUrl")
+    val SESSION_DEVICE_NAME = stringPreferencesKey("sessionDeviceName")
+    val SESSION_DEVICE_ID = stringPreferencesKey("sessionDeviceId")
+    val SESSION_TOKEN = stringPreferencesKey("sessionSyncToken")
 
     /** Music storage ([dev.coda.android.cache.CacheSettings] names them). */
     fun cacheString(name: String) = stringPreferencesKey("trackCache.$name")

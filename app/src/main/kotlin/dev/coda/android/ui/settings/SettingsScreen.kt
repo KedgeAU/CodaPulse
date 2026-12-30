@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Equalizer
 import androidx.compose.material.icons.outlined.Info
@@ -29,6 +30,14 @@ data class SettingsAccount(val server: String, val user: String)
 /** The Offline group's switch (PO-approved, off by default) with its setter. */
 data class OfflineSwitches(val completeOnly: Boolean, val setCompleteOnly: (Boolean) -> Unit)
 
+/** Optional Terminal Hub session sync configuration (all blank by default). */
+data class SessionSyncSettings(
+    val syncUrl: String,
+    val deviceName: String,
+    val token: String,
+    val save: (url: String, deviceName: String, token: String) -> Unit,
+)
+
 /** Permitted settings/actions (requirements 3a), PF-11c "Settings: Grouped, About page". */
 @Composable
 fun SettingsScreen(replayGain: Boolean, setReplayGain: (Boolean) -> Unit, signOut: () -> Unit, back: () -> Unit,
@@ -37,7 +46,9 @@ fun SettingsScreen(replayGain: Boolean, setReplayGain: (Boolean) -> Unit, signOu
     /** Shown in the Account card; null shows Sign out only. */
     account: SettingsAccount? = null,
     /** The Offline group; null hides it (screens that host Settings without the shell). */
-    offline: OfflineSwitches? = null) {
+    offline: OfflineSwitches? = null,
+    /** Optional cross-device Session Sync settings; null hides the card. */
+    sessionSync: SessionSyncSettings? = null) {
     // Not saveable, like Licences before it: Settings opened again starts on Settings, not on About.
     var about by remember { mutableStateOf(false) }
     if (about) {
@@ -52,6 +63,19 @@ fun SettingsScreen(replayGain: Boolean, setReplayGain: (Boolean) -> Unit, signOu
     }
     var confirm by remember { mutableStateOf(false) }
     if (confirm) dev.coda.android.ui.common.SignOutDialog(onDismiss = { confirm = false }, onSignOut = { confirm = false; signOut() })
+    var editSync by remember { mutableStateOf(false) }
+    if (editSync && sessionSync != null) {
+        SessionSyncDialog(
+            initialUrl = sessionSync.syncUrl,
+            initialDeviceName = sessionSync.deviceName,
+            initialToken = sessionSync.token,
+            onDismiss = { editSync = false },
+            onSave = { url, name, tok ->
+                sessionSync.save(url, name, tok)
+                editSync = false
+            },
+        )
+    }
     dev.coda.android.ui.common.ColumnPage("Settings", back, "settings") {
         SettingsGroupLabel("Playback", top = 4)
         SettingsCard {
@@ -86,6 +110,21 @@ fun SettingsScreen(replayGain: Boolean, setReplayGain: (Boolean) -> Unit, signOu
             SettingsRow("Sign out", Modifier.testTag("settingsSignOut"), icon = Icons.AutoMirrored.Outlined.Logout, danger = true,
                 onClick = { confirm = true })
         }
+        if (sessionSync != null) {
+            SettingsGroupLabel("Session Sync")
+            SettingsCard {
+                val subtitle = if (sessionSync.syncUrl.isBlank()) "Off · tap to configure Terminal Hub relay"
+                else "${sessionSync.deviceName} · ${sessionSync.syncUrl}"
+                SettingsRow(
+                    title = "Session Sync URL",
+                    modifier = Modifier.testTag("settingsSessionSync"),
+                    icon = Icons.Outlined.Devices,
+                    subtitle = subtitle,
+                    onClick = { editSync = true },
+                    chevron = true,
+                )
+            }
+        }
         Spacer(Modifier.height(14.dp))
         SettingsCard {
             SettingsRow("About CodaPulse", Modifier.testTag("settingsAbout"), icon = Icons.Outlined.Info,
@@ -111,4 +150,57 @@ private fun SwitchRow(title: String, subtitle: String, icon: androidx.compose.ui
         icon = icon, subtitle = subtitle) {
         Switch(checked = checked, onCheckedChange = null)
     }
+}
+
+@Composable
+private fun SessionSyncDialog(
+    initialUrl: String,
+    initialDeviceName: String,
+    initialToken: String,
+    onDismiss: () -> Unit,
+    onSave: (String, String, String) -> Unit,
+) {
+    var url by remember { mutableStateOf(initialUrl) }
+    var name by remember { mutableStateOf(initialDeviceName) }
+    var token by remember { mutableStateOf(initialToken) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Session Sync") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = { url = it },
+                    label = { Text("Terminal Hub URL") },
+                    placeholder = { Text("http://your-hub-host:8080") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Device Name") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = token,
+                    onValueChange = { token = it },
+                    label = { Text("Session Token (optional)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onSave(url, name, token) }) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+    )
 }

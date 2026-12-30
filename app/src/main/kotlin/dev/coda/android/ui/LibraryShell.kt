@@ -640,8 +640,17 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
             when (page) {
             is ShellScreen.Settings -> {
                 val replayGain by app.settings.replayGainEnabled.collectAsState()
+                val syncUrl by app.settings.sessionSyncUrl.collectAsState()
+                val syncDeviceName by app.settings.sessionDeviceName.collectAsState()
+                val syncToken by app.settings.sessionToken.collectAsState()
                 dev.coda.android.ui.settings.SettingsScreen(replayGain, app.settings::setReplayGainEnabled,
                     offline = dev.coda.android.ui.settings.OfflineSwitches(completeOnly, app.settings::setCompleteAlbumsOnly),
+                    sessionSync = dev.coda.android.ui.settings.SessionSyncSettings(
+                        syncUrl = syncUrl,
+                        deviceName = syncDeviceName,
+                        token = syncToken,
+                        save = app.settings::setSessionSync,
+                    ),
                     signOut = { app.scope.launch { sessions.signOut() } }, back = { settingsOpen = false },
                     storageRequested = storageRequested, storageOpened = { storageRequested = false },
                     account = remember(session.token) {
@@ -902,6 +911,172 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
             }
             if (preparing) LinearProgressIndicator(Modifier.align(Alignment.TopCenter).statusBarsPadding().fillMaxWidth())
             if (preparationFailed) Surface(Modifier.align(Alignment.BottomCenter).aboveDock()) { Text("Couldn't prepare playback", Modifier.padding(16.dp)) }
+
+            // Cross-device Spotify Connect-style Session Sync (optional Terminal Hub relay)
+            val syncUrl by app.settings.sessionSyncUrl.collectAsState()
+            val syncDeviceName by app.settings.sessionDeviceName.collectAsState()
+            val syncDeviceId by app.settings.sessionDeviceId.collectAsState()
+            val syncToken by app.settings.sessionToken.collectAsState()
+            var remoteSession by remember { mutableStateOf<dev.coda.android.session.RemoteSessionState?>(null) }
+            var claimingRemote by remember { mutableStateOf(false) }
+
+            fun currentQueueIds(mc: MediaController): List<String> = buildList {
+                val count = mc.mediaItemCount.coerceAtMost(80)
+                for (i in 0 until count) {
+                    val id = mc.getMediaItemAt(i).mediaId.removePrefix("song/")
+                    if (id.isNotBlank()) add(id)
+                }
+            }
+
+            suspend fun pushCurrentSession(mc: MediaController, claim: Boolean) {
+                if (syncUrl.isBlank() || syncDeviceId.isBlank()) return
+                val item = mc.currentMediaItem
+                val extras = item?.mediaMetadata?.extras
+                val trackId = item?.mediaId?.removePrefix("song/")?.takeIf { it.isNotBlank() }
+                val res = dev.coda.android.session.SessionSyncClient.pushSession(
+                    baseUrl = syncUrl,
+                    token = syncToken,
+                    deviceId = syncDeviceId,
+                    deviceName = syncDeviceName,
+                    claim = claim,
+                    trackId = trackId,
+                    title = item?.mediaMetadata?.title?.toString(),
+                    artist = item?.mediaMetadata?.artist?.toString(),
+                    album = item?.mediaMetadata?.albumTitle?.toString(),
+                    artistId = extras?.getString("artistId"),
+                    albumId = extras?.getString("albumId"),
+                    queueIds = currentQueueIds(mc).takeIf { it.isNotEmpty() },
+                    positionMs = mc.currentPosition.coerceAtLeast(0L),
+                    durationMs = mc.duration.coerceAtLeast(0L),
+                    isPlaying = mc.isPlaying,
+                    volume = mc.volume,
+                )
+                if (res?.session != null) remoteSession = res.session
+                if (res?.claimedByOther == true && mc.isPlaying) {
+                    mc.pause()
+                }
+            }
+
+            // Immediate push when track or play/pause state changes locally
+            val playingNow = remember(controller, revision) { controller?.isPlaying == true }
+            LaunchedEffect(syncUrl, syncDeviceId, currentId, playingNow) {
+                val mc = controller ?: return@LaunchedEffect
+                if (syncUrl.isBlank() || syncDeviceId.isBlank() || currentId == null) return@LaunchedEffect
+                pushCurrentSession(mc, claim = playingNow)
+            }
+
+            // Polling loop: active only while app is open (STARTED) or actively playing
+            LaunchedEffect(syncUrl, syncDeviceId, syncDeviceName, syncToken, controller, lifecycle) {
+                if (syncUrl.isBlank() || syncDeviceId.isBlank()) {
+                    remoteSession = null
+                    return@LaunchedEffect
+                }
+                var lastPushMs = 0L
+                var lastFetchMs = 0L
+                while (true) {
+                    val mc = controller
+                    val isOpen = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+                    val isPlayingLocal = mc?.isPlaying == true
+                    if (isOpen || isPlayingLocal) {
+                        val now = System.currentTimeMillis()
+                        val cmds = dev.coda.android.session.SessionSyncClient.pollCommands(syncUrl, syncToken, syncDeviceId)
+                        for (cmd in cmds) {
+                            when (cmd.action) {
+                                "play" -> mc?.play()
+                                "pause" -> mc?.pause()
+                                "toggle" -> mc?.togglePlayback()
+                                "next" -> mc?.seekToNext()
+                                "prev" -> mc?.seekToPrevious()
+                                "seek" -> cmd.positionMs?.let { mc?.seekTo(it) }
+                                "volume" -> cmd.volume?.let { mc?.volume = it.coerceIn(0f, 1f) }
+                                "load_queue" -> if (cmd.queueIds.isNotEmpty() && mc != null) {
+                                    val songs = cmd.queueIds.take(40).mapNotNull { id ->
+                                        runCatching { session.client.getSong(id) }.getOrNull()
+                                    }
+                                    if (songs.isNotEmpty()) {
+                                        val startIdx = cmd.trackId?.let { tid -> songs.indexOfFirst { it.id == tid } }?.takeIf { it >= 0 } ?: 0
+                                        playSongs(songs, startIdx)
+                                    }
+                                }
+                            }
+                        }
+                        if (isPlayingLocal && mc != null && now - lastPushMs >= 5000L) {
+                            lastPushMs = now
+                            pushCurrentSession(mc, claim = false)
+                        }
+                        if (now - lastFetchMs >= 4000L) {
+                            lastFetchMs = now
+                            dev.coda.android.session.SessionSyncClient.fetchSession(syncUrl, syncToken)?.let {
+                                remoteSession = it
+                            }
+                        }
+                    }
+                    kotlinx.coroutines.delay(2000L)
+                }
+            }
+
+            val shownRemote = remoteSession?.takeIf {
+                syncUrl.isNotBlank() && it.active && it.activeDeviceId.isNotBlank() && it.activeDeviceId != syncDeviceId
+            }
+            if (shownRemote != null) {
+                dev.coda.android.ui.common.RemoteSessionBar(
+                    remote = shownRemote,
+                    claiming = claimingRemote,
+                    onPrev = {
+                        scope.launch {
+                            dev.coda.android.session.SessionSyncClient.sendCommand(syncUrl, syncToken, "prev", shownRemote.activeDeviceId)
+                        }
+                    },
+                    onToggle = {
+                        scope.launch {
+                            dev.coda.android.session.SessionSyncClient.sendCommand(syncUrl, syncToken, "toggle", shownRemote.activeDeviceId)
+                            kotlinx.coroutines.delay(450L)
+                            dev.coda.android.session.SessionSyncClient.fetchSession(syncUrl, syncToken)?.let { remoteSession = it }
+                        }
+                    },
+                    onNext = {
+                        scope.launch {
+                            dev.coda.android.session.SessionSyncClient.sendCommand(syncUrl, syncToken, "next", shownRemote.activeDeviceId)
+                        }
+                    },
+                    onClaimHere = {
+                        if (!claimingRemote) scope.launch {
+                            claimingRemote = true
+                            try {
+                                val res = dev.coda.android.session.SessionSyncClient.pushSession(
+                                    baseUrl = syncUrl,
+                                    token = syncToken,
+                                    deviceId = syncDeviceId,
+                                    deviceName = syncDeviceName,
+                                    claim = true,
+                                    isPlaying = true,
+                                )
+                                val claimed = res?.session ?: return@launch
+                                remoteSession = claimed
+                                val orderedIds = buildList {
+                                    val activeId = claimed.trackId
+                                    if (!activeId.isNullOrBlank() && activeId !in claimed.queueIds) add(activeId)
+                                    addAll(claimed.queueIds)
+                                }.take(40)
+                                val songs = orderedIds.mapNotNull { id ->
+                                    runCatching { session.client.getSong(id) }.getOrNull()
+                                }
+                                if (songs.isNotEmpty()) {
+                                    val startIdx = claimed.trackId?.let { tid -> songs.indexOfFirst { it.id == tid } }?.takeIf { it >= 0 } ?: 0
+                                    controller?.apply {
+                                        setMediaItems(mediaItems(songs), startIdx, claimed.positionMs.coerceAtLeast(0L))
+                                        prepare()
+                                        play()
+                                    }
+                                }
+                            } finally {
+                                claimingRemote = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.BottomCenter).aboveDock(),
+                )
+            }
         }
         }
         Box(Modifier.align(Alignment.BottomCenter).aboveDock()) { banner() }
