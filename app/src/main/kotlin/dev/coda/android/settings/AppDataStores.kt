@@ -43,6 +43,7 @@ internal object SettingsKeys {
     val SESSION_DEVICE_NAME = stringPreferencesKey("sessionDeviceName")
     val SESSION_DEVICE_ID = stringPreferencesKey("sessionDeviceId")
     val SESSION_TOKEN = stringPreferencesKey("sessionSyncToken")
+    val APP_THEME = stringPreferencesKey("appTheme")
 
     /** Music storage ([dev.coda.android.cache.CacheSettings] names them). */
     fun cacheString(name: String) = stringPreferencesKey("trackCache.$name")

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Equalizer
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -20,6 +21,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import dev.coda.android.ui.theme.AppThemePreset
 
 /**
  * The signed-in account as the Account card shows it: [server] is the saved session's address, [user] its user name.
@@ -38,6 +40,12 @@ data class SessionSyncSettings(
     val save: (url: String, deviceName: String, token: String) -> Unit,
 )
 
+/** Theme selector state (Tokyo Storm default / Basalt alternate). */
+data class ThemeSettings(
+    val current: AppThemePreset,
+    val select: (AppThemePreset) -> Unit,
+)
+
 /** Permitted settings/actions (requirements 3a), PF-11c "Settings: Grouped, About page". */
 @Composable
 fun SettingsScreen(replayGain: Boolean, setReplayGain: (Boolean) -> Unit, signOut: () -> Unit, back: () -> Unit,
@@ -48,7 +56,9 @@ fun SettingsScreen(replayGain: Boolean, setReplayGain: (Boolean) -> Unit, signOu
     /** The Offline group; null hides it (screens that host Settings without the shell). */
     offline: OfflineSwitches? = null,
     /** Optional cross-device Session Sync settings; null hides the card. */
-    sessionSync: SessionSyncSettings? = null) {
+    sessionSync: SessionSyncSettings? = null,
+    /** Optional Appearance / Theme toggle; null hides the card. */
+    theme: ThemeSettings? = null) {
     // Not saveable, like Licences before it: Settings opened again starts on Settings, not on About.
     var about by remember { mutableStateOf(false) }
     if (about) {
@@ -77,7 +87,28 @@ fun SettingsScreen(replayGain: Boolean, setReplayGain: (Boolean) -> Unit, signOu
         )
     }
     dev.coda.android.ui.common.ColumnPage("Settings", back, "settings") {
-        SettingsGroupLabel("Playback", top = 4)
+        if (theme != null) {
+            SettingsGroupLabel("Appearance", top = 4)
+            SettingsCard {
+                SettingsRow(
+                    title = "Theme",
+                    modifier = Modifier.testTag("settingsTheme"),
+                    icon = Icons.Outlined.Palette,
+                    subtitle = if (theme.current == AppThemePreset.BASALT) "Basalt · Warm brass & slate" else "Tokyo Storm · Default",
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        AppThemePreset.entries.forEach { preset ->
+                            FilterChip(
+                                selected = theme.current == preset,
+                                onClick = { theme.select(preset) },
+                                label = { Text(if (preset == AppThemePreset.TOKYO_STORM) "Tokyo" else "Basalt") },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        SettingsGroupLabel("Playback", top = if (theme == null) 4 else 18)
         SettingsCard {
             SwitchRow("ReplayGain", "Even out loudness, keep album dynamics", Icons.Outlined.Equalizer, "replayGainSwitch", replayGain, setReplayGain)
             SettingsRowDivider()

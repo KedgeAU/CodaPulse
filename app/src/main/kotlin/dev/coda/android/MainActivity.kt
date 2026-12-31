@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -24,8 +25,10 @@ class MainActivity : ComponentActivity() {
         // A recreated activity keeps its launch intent; only a fresh launch acts on the extra.
         if (savedInstanceState == null) musicStorageRequested = opensMusicStorage(intent)
         setContent {
-            CodaTheme {
-                dev.coda.android.ui.login.SessionRoot((application as CodaApp).sessions,
+            val app = application as CodaApp
+            val appTheme by app.settings.appTheme.collectAsState()
+            CodaTheme(theme = appTheme) {
+                dev.coda.android.ui.login.SessionRoot(app.sessions,
                     openMusicStorage = musicStorageRequested, musicStorageOpened = { musicStorageRequested = false })
             }
         }

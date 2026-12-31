@@ -3,6 +3,7 @@ package dev.coda.android.settings
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import dev.coda.android.ui.theme.AppThemePreset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,6 +41,10 @@ class SettingsStore internal constructor(private val store: DataStore<Preference
     private var syncTokenTouched = false
     val sessionToken: StateFlow<String> = syncToken.asStateFlow()
 
+    private val themeFlow = MutableStateFlow(AppThemePreset.TOKYO_STORM)
+    private var themeTouched = false
+    val appTheme: StateFlow<AppThemePreset> = themeFlow.asStateFlow()
+
     init {
         scope.launch {
             val saved = store.readOrDefaults()
@@ -48,6 +53,7 @@ class SettingsStore internal constructor(private val store: DataStore<Preference
             if (!syncUrlTouched) syncUrl.value = saved[SettingsKeys.SESSION_SYNC_URL].orEmpty()
             if (!deviceNameTouched) deviceName.value = saved[SettingsKeys.SESSION_DEVICE_NAME]?.takeIf { it.isNotBlank() } ?: defaultDeviceName()
             if (!syncTokenTouched) syncToken.value = saved[SettingsKeys.SESSION_TOKEN].orEmpty()
+            if (!themeTouched) themeFlow.value = AppThemePreset.fromKey(saved[SettingsKeys.APP_THEME])
             val storedId = saved[SettingsKeys.SESSION_DEVICE_ID]?.takeIf { it.isNotBlank() }
             if (storedId != null) {
                 deviceId.value = storedId
@@ -89,6 +95,12 @@ class SettingsStore internal constructor(private val store: DataStore<Preference
                 it[SettingsKeys.SESSION_TOKEN] = cleanedToken
             }
         }
+    }
+
+    fun setAppTheme(preset: AppThemePreset) {
+        themeTouched = true
+        themeFlow.value = preset
+        scope.launch { store.save { it[SettingsKeys.APP_THEME] = preset.key } }
     }
 
     private fun defaultDeviceName(): String =

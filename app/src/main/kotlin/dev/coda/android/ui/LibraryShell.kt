@@ -643,6 +643,7 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
                 val syncUrl by app.settings.sessionSyncUrl.collectAsState()
                 val syncDeviceName by app.settings.sessionDeviceName.collectAsState()
                 val syncToken by app.settings.sessionToken.collectAsState()
+                val appTheme by app.settings.appTheme.collectAsState()
                 dev.coda.android.ui.settings.SettingsScreen(replayGain, app.settings::setReplayGainEnabled,
                     offline = dev.coda.android.ui.settings.OfflineSwitches(completeOnly, app.settings::setCompleteAlbumsOnly),
                     sessionSync = dev.coda.android.ui.settings.SessionSyncSettings(
@@ -650,6 +651,10 @@ private fun LibraryContent(session: Session, banner: @Composable () -> Unit, ope
                         deviceName = syncDeviceName,
                         token = syncToken,
                         save = app.settings::setSessionSync,
+                    ),
+                    theme = dev.coda.android.ui.settings.ThemeSettings(
+                        current = appTheme,
+                        select = app.settings::setAppTheme,
                     ),
                     signOut = { app.scope.launch { sessions.signOut() } }, back = { settingsOpen = false },
                     storageRequested = storageRequested, storageOpened = { storageRequested = false },

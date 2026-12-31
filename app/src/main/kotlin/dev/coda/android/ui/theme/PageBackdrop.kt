@@ -19,8 +19,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** Tokyo Storm `base` / `pageBase`: window background and the page-dye end colour. */
-val Base = Color(0xFF24283B)
+/** Active window background and page-dye end colour (Tokyo Storm `#24283B`, Basalt `#11161D`). */
+val Base: Color
+    get() = if (activeAppTheme == AppThemePreset.BASALT) BasaltCanvas else Color(0xFF24283B)
 
 /** The page-dye middle stop sits at 520 dp of the 808 dp reference window. */
 internal const val DyeMiddleStop = 520f / 808f
@@ -36,6 +37,10 @@ fun AccentState.dyeAt(y: Float, height: Float): Color {
  * Quiet page dye, ending by 640 dp. Only Now Playing adds a 14% glow. Drawn in the draw phase so the 450 ms accent animation never recomposes.
  */
 fun DrawScope.drawPageBackdrop(accent: AccentState, dyeAlpha: Float = 1f, glowAlpha: Float = dyeAlpha) {
+    if (activeAppTheme == AppThemePreset.BASALT) {
+        drawRect(BasaltCanvas)
+        return
+    }
     if (dyeAlpha <= 0f && glowAlpha <= 0f) return
     clipRect {
         val end = if (accent.playerBackdrop) size.height else dev.coda.core.accent.OneVoice.PageFadeDp.dp.toPx()

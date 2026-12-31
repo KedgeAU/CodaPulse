@@ -21,6 +21,10 @@ import dev.coda.core.accent.OneVoice
 /** A static low-resolution cover plus one corner light; no full-window colour wash. */
 @Composable
 internal fun HomeAtmosphere(fetcher: CoverArtFetcher, coverId: String?, accent: AccentState, alpha: Float) {
+    if (LocalAppTheme.current == AppThemePreset.BASALT) {
+        Box(Modifier.fillMaxSize().background(BasaltCanvas))
+        return
+    }
     BoxWithConstraints(Modifier.fillMaxSize().background(Base).graphicsLayer { this.alpha = alpha }) {
         val geometry = BackdropGeometry(maxWidth, maxHeight)
         Crossfade(coverId, animationSpec = tween(450), label = "Home artwork") { id ->
@@ -49,6 +53,10 @@ internal fun HomeAtmosphere(fetcher: CoverArtFetcher, coverId: String?, accent: 
 /** Home's one corner light (also the sign-in screen's): [glow] at the top left, then the darkening to [Base]. */
 @Composable
 internal fun CornerGlow(glow: Color, geometry: BackdropGeometry) {
+    if (LocalAppTheme.current == AppThemePreset.BASALT) {
+        Box(Modifier.fillMaxSize().background(BasaltCanvas))
+        return
+    }
     androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
         drawTopOval(geometry.homeGlowCenterX, geometry.homeGlowRadiusX, geometry.homeGlowRadiusY, geometry.tall, 1f, 0f to glow, 1f to Color.Transparent)
         drawRect(Brush.verticalGradient(0f to Color.Transparent, geometry.fadeMiddle / geometry.fadeEnd to Base.copy(alpha = .35f), 1f to Base,
